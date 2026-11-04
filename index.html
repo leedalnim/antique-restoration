@@ -1413,14 +1413,15 @@ el.addEventListener('pointerdown',e=>{
   try{ el.setPointerCapture(e.pointerId); }catch(_){}   // 모바일 엣지케이스에서 throw 방지
   Snd.resume();
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  const forceOrbit=(e.pointerType==='mouse'&&e.button!==0);
+  const forceOrbit=(e.pointerType==='mouse'&&e.button===2);   // 우클릭 → 회전
+  const forcePan=(e.pointerType==='mouse'&&e.button===1);     // 휠(가운데)클릭 → 이동
   if(pointers.size===1){
     lastX=e.clientX;lastY=e.clientY;lastHit=null;
     tapInfo={x:e.clientX,y:e.clientY,t:performance.now()};
-    if(mode==='clean'&&!forceOrbit){
+    if(mode==='clean'&&!forceOrbit&&!forcePan){
       const hits=raycastAt(e); dragKind=hits.length?'clean':'orbit';
       if(dragKind==='clean'){cleanAt(e);updateToolCursor(e);}
-    }else dragKind = forceOrbit ? 'pan' : 'orbit';   // 마우스 우클릭 드래그 → 이동
+    }else dragKind = forcePan ? 'pan' : 'orbit';   // 우클릭=회전 / 가운데클릭=이동
   }else if(pointers.size===2){
     Snd.stopClean();
     const p=[...pointers.values()];
