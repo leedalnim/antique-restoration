@@ -70,3 +70,10 @@
 ### 배포
 - 브랜치 `claude/antique-restoration-game-wof8gk` 커밋 → main FF-머지 push (GitHub Pages + Cloudflare 자동배포).
 - 커밋 user.email=noreply@anthropic.com, user.name=Claude.
+
+## 11. 휴대폰(아이폰 홈 화면 앱) 확인
+- [ ] 글씨·버튼은 `--pt` 아래에서 시작(상태바 아래까지 iOS가 흐린 그늘을 덮음). 화면 높이는 `innerHeight` 대신 `VH`(앱 모드에서 48px 짧게 알려주는 문제).
+- [ ] 화질 자동 조절은 "느려서"일 때만. 저전력 모드(초당 30번 고정)를 느린 것으로 오해하지 말 것.
+- [ ] 각짐을 풀 때 모서리·새김은 남길 것. 결 정보(노멀)가 없는 원본은 `tx:[알갱이,구멍,금속,옥]`으로 재질을 준다.
+- [ ] 그림·3D 파일을 바꾸면 index.html의 `?v=` 표식도 새로 만들 것(안 바꾸면 기기에 저장된 옛 파일이 보임).
+- [ ] 새 glb는 위치·법선 16비트로 줄여 넣기(용량 30~50% 감소).
