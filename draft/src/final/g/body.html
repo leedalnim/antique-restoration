@@ -1,0 +1,70 @@
+<div id="stage"></div>
+
+<!-- 청소 -->
+<div id="dock" class="panel">
+  <div class="sh"></div><div class="pp"></div>
+  <div class="pct"><span id="pct">0</span><sup>%</sup><small>복원</small></div>
+  <div class="prog"><div id="pDust"><i></i><span>겉먼지</span></div><div id="pCrust"><i></i><span>찌든 때</span></div><div id="pCrev"><i></i><span>틈새</span></div></div>
+  <div class="nmbox"><div class="v name" id="gName"></div><div class="meta" id="gMeta"></div><div class="seal gbo" id="gSeal"></div></div>
+  <div id="tools"><div class="dye"></div>
+    <button class="tool" data-tool="blow"><span class="im" style="background-image:url(ui/t_blow.webp)"></span><span class="nm">블로워<small>겉먼지</small></span></button>
+    <button class="tool" data-tool="brush"><span class="im" style="background-image:url(ui/t_brush.webp)"></span><span class="nm">세척솔<small>찌든 때</small></span></button>
+    <button class="tool" data-tool="swab"><span class="im" style="background-image:url(ui/t_swab.webp)"></span><span class="nm">면봉<small>틈새</small></span></button>
+  </div>
+</div>
+<div id="navG" class="nav n1">
+  <button data-n="hub"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>수장고</button>
+  <button data-n="find"><svg class="i" viewBox="0 0 24 24"><path d="M18.5 12a6.5 6.5 0 1 1-13 0 6.500 6.500 0 0 1 13 0M12 2.500v4M12 17.500v4M2.500 12h4M17.500 12h4"/></svg><span class="lg">남은 곳 찾기</span><span class="sm">찾기</span></button>
+  <button data-n="in"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>확대</button>
+  <button data-n="out"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>축소</button>
+  <button data-n="home"><svg class="i" viewBox="0 0 24 24"><path d="M5 5h5M5 5v5M19 5h-5M19 5v5M5 19h5M5 19v-5M19 19h-5M19 19v-5"/></svg>정면</button>
+</div>
+<div id="navS" class="nav n2">
+  <button id="musicBtn" aria-label="음악"><svg class="i" viewBox="0 0 24 24"><path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg><span class="tx">음악</span></button>
+  <button id="helpBtn" aria-label="도움말"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.600 2.600 0 1 1 3.700 2.400c-.8.400-1.200.900-1.200 1.800M12 16.800v.1"/></svg><span class="tx">도움말</span></button>
+  <button id="replayBtn" aria-label="처음부터"><svg class="i" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.300-5.200M7 3v4h4"/></svg><span class="tx">처음부터</span></button>
+</div>
+
+<!-- 완성 -->
+<div id="finish" class="panel">
+  <div class="sh"></div><div class="pp"></div>
+  <div class="nmbox"><div class="v name" id="finName"></div><div class="meta" id="finMeta"></div><div class="seal gbo" id="finSeal"></div></div>
+  <div class="fb"><div class="big" role="img" aria-label="복원 완료"></div><div class="txt" id="finBlurb"></div></div>
+  <button class="bt" id="finNext"><span>다음 유물</span><svg class="i" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button>
+  <button class="bt" id="finHome">수장고</button>
+</div>
+<div id="navF" class="nav n1">
+  <button id="finCmp"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v16M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg><span>복원 전후 비교</span></button>
+  <button id="finReplay"><svg class="i" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.300-5.200M7 3v4h4"/></svg>다시 복원</button>
+</div>
+<div id="cmp"><span class="b">복원 전</span><span class="a">복원 후</span><svg class="i" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg></div>
+
+<!-- 첫 화면 -->
+<div id="intro" class="panel show">
+  <div class="sh"></div><div class="pp"></div>
+  <h1 class="v ttl" style="font-weight:400">유물 복원<br>공방</h1><div class="seal mk"></div>
+  <p class="txt">경주에 잠든 천년 신라의 유물, 켜켜이 앉은 먼지를 걷어내 본래의 빛을 되찾아 주세요.</p>
+  <button id="startBtn" class="ink" disabled>준비 중</button>
+  <p class="cred">국가유산청 「천년 신라 왕경」 3D 저작물을 이용했습니다. <a href="https://digital.khs.go.kr" target="_blank" rel="noopener">국가유산 디지털서비스</a>에서 무료로 내려받을 수 있습니다. 공공누리 제1유형(출처표시)</p>
+</div>
+
+<div id="hint" class="slip"></div>
+<div id="toast" class="slip"></div>
+<div id="finishAsk" class="slip"><p id="askMsg"></p><div><button id="askKeep">계속 닦기</button><button id="askFinish" class="ink">완성하기</button></div></div>
+
+<div id="hub" class="page">
+  <div class="scroll"><div class="gr" id="hubGrid"></div></div>
+  <h2 class="v ttl" style="font-weight:400">수장고</h2><div class="sub" id="hubSub"></div><div class="seal mk"></div>
+  <button class="go" id="toCodex">도감<svg class="i" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button>
+</div>
+<div id="codex" class="page">
+  <div class="scroll"><div class="cx" id="codexGrid"></div><p class="src" id="codexSrc"></p></div>
+  <h2 class="v ttl" style="font-weight:400">도감</h2><div class="seal mk"></div>
+  <button class="go" id="codexBack"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>수장고</button>
+</div>
+
+<div id="helpWrap"><div id="helpPanel" role="dialog" aria-label="도움말">
+  <h2>도움말</h2><button id="helpClose" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div id="helpBody"></div>
+  <button id="resetAll"></button>
+</div></div>
