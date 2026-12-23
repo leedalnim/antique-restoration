@@ -233,6 +233,20 @@ canvas{display:block;cursor:grab}
 #mv div{display:flex;gap:10px}#mv button{flex:1;padding:11px 6px;border:1px solid rgba(75,62,44,.5);font-size:15.5px;color:#4b3e2c;white-space:nowrap}#mv button:active{background:rgba(75,62,44,.12)}#mv #mvMsg{margin:10px 0 0;color:var(--r)}#mvMsg:empty{display:none}
 #resetAll{margin-top:22px;padding:8px 0;font-size:14.5px;color:var(--s);text-decoration:underline;text-underline-offset:4px}#resetAll.armed{color:var(--r)}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+
+/* ---------- 꺼내는 중 ---------- */
+#ld{z-index:17;top:calc(50% - 62px);width:270px;padding:26px 34px 24px;display:grid;grid-template-columns:1fr auto;gap:12px 14px;align-items:center;text-align:left;font-size:15px}
+#ld b{grid-column:1/3;font-weight:400;font-size:18px;text-align:center}
+#ld i{display:block;height:11px;position:relative;background:rgba(60,42,24,.15)}
+#ld i:after{content:"";position:absolute;inset:-6px auto -6px -3px;width:calc(var(--w,0%) + 6px);background:currentColor;-webkit-mask:url(ui/stroke.webp?v=b81949e) 0/100% 100%;mask:url(ui/stroke.webp?v=b81949e) 0/100% 100%;transition:width .3s}
+#ld span{min-width:2.6em;text-align:right;font-variant-numeric:tabular-nums}
+body[data-s=hub] #ld{left:50%}
+#ld.lt{background:none;color:var(--lt);filter:none;text-shadow:0 0 10px rgba(0,0,0,.8)}#ld.lt i{background:rgba(243,232,207,.16)}
+.L-pc #ld.lt{left:calc((100% - 440px)/2)}#ld.pre{animation:pre .4s .7s both}@keyframes pre{from{opacity:0}to{opacity:1;transform:translate(-50%,0)}}
+.L-mo #ld.lt{top:calc(38% - 40px)}
+#startBtn:disabled{animation:wt 1.4s ease-in-out infinite alternate}@keyframes wt{to{opacity:.4}}
+.L-pc .page #toRec{right:164px}.L-mo .page #toRec{bottom:calc(62px + var(--sb))}
+#mv .au{margin-bottom:14px}.rec #helpBody,.rec #resetAll{display:none}.rec #mv{margin-top:0;padding-top:0;border:0}
 </style>
 </head>
 <body class="L-pc">
@@ -299,11 +313,13 @@ __lay(); addEventListener('resize',__lay);
 
 <div id="hint" class="slip"></div>
 <div id="toast" class="slip"></div>
+<div id="ld" class="slip lt pre" role="status"><b id="ldName">유물을 꺼내는 중</b><i id="ldBar" role="progressbar" aria-label="불러오는 중" aria-valuemin="0" aria-valuemax="100"></i><span id="ldPct">0%</span></div>
 <div id="finishAsk" class="slip"><p id="askMsg"></p><div><button id="askKeep">계속 닦기</button><button id="askFinish" class="ink">완성하기</button></div></div>
 
 <div id="hub" class="page">
   <div class="scroll"><div class="gr" id="hubGrid"></div></div>
   <h2 class="v ttl" style="font-weight:400">수장고</h2><div class="sub" id="hubSub"></div><div class="seal mk"></div>
+  <button class="go" id="toRec">기록<svg class="i" viewBox="0 0 24 24"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg></button>
   <button class="go" id="toCodex">도감<svg class="i" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button>
 </div>
 <div id="codex" class="page">
@@ -315,7 +331,7 @@ __lay(); addEventListener('resize',__lay);
 <div id="helpWrap"><div id="helpPanel" role="dialog" aria-label="도움말">
   <h2>도움말</h2><button id="helpClose" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div id="helpBody"></div>
-  <div id="mv"><b>기록 옮기기</b><p>홈 화면에 앱을 새로 추가했을 때, 쓰던 앱에서 복사해 새 앱에 붙여 넣으세요.</p>
+  <div id="mv"><p class="au">닦은 기록은 이 기기에 저절로 저장됩니다. 앱을 지우거나 방문 기록을 지우면 함께 사라집니다.</p><b>기록 옮기기</b><p>홈 화면에 앱을 새로 추가했을 때, 쓰던 앱에서 복사해 새 앱에 붙여 넣으세요.</p>
     <div><button id="mvOut">기록 복사</button><button id="mvIn">기록 붙여넣기</button></div><p id="mvMsg" role="status"></p></div>
   <button id="resetAll"></button>
 </div></div>
@@ -835,7 +851,7 @@ function applyMaterial(mesh,target,assets,pal,ws,ready){
       for(let y=0;y<h;y++) for(let x=0;x<h;x++){ const a=(y*2*h+x)*4, q=(y*h+x)*4, nx=s[a]/127.5-1, ny=s[a+h*4]/127.5-1; d[q]=s[a]; d[q+1]=s[a+h*4]; d[q+2]=127.5+127.5*Math.sqrt(Math.max(0,1-nx*nx-ny*ny)); d[q+3]=255; }
       c.width=h; c.height=h; g.putImageData(o,0,0); t.dispose(); t.image=c; t.needsUpdate=true; got(); };
     im.onerror=got; im.src=u; return t; };
-  const C=Tx(assets.c,true), M=Tx(assets.m,false), N=/_N2\./.test(assets.n)?Nx(assets.n):Tx(assets.n,false), O=Tx(assets.occ,false);
+  const C=Tx(assets.c,true), M=Tx(assets.m,false), N=(assets.n2||/_N2\./.test(assets.n))?Nx(assets.n):Tx(assets.n,false), O=Tx(assets.occ,false);
   const R=assets.r?Tx(assets.r,false):M;
   const mat=new THREE.MeshStandardMaterial({map:C,normalMap:N,metalnessMap:M,roughnessMap:R,metalness:1,roughness:1,envMapIntensity:assets.env||1,side:THREE.DoubleSide});
   if(assets.nY) mat.normalScale.set(1,assets.nY);          // 노멀맵 규약이 반대인 유물(요철이 뒤집혀 보임) 보정
@@ -1106,6 +1122,7 @@ const ARTIFACTS=[
    note:'공개된 사진 여러 장을 보고 새로 만든 3D입니다. 층마다의 치수는 사진에서 재어 추정했고, 기단 위의 돌사자는 넣지 않았습니다.'},
 ];
 function A(id){ return ARTIFACTS.find(a=>a.id===id); }
+const SZ={"art2.glb":1407,"art3.glb":1338,"art4.glb":598,"art5.glb":988,"beast.glb":962,"bell.glb":23,"censer2.glb":370,"cheonin.glb":129,"crown.glb":4616,"dog.glb":1032,"duck.glb":85,"earring.glb":3919,"horse.glb":416,"jade.glb":1193,"khs_buddha.glb":601,"lion2.glb":1028,"mask.glb":254,"occ/amita.webp":252,"occ/bapga.webp":171,"occ/beast.webp":264,"occ/bell.webp":191,"occ/censer.webp":252,"occ/cheonin.webp":101,"occ/crown.webp":155,"occ/dog.webp":48,"occ/duck.webp":214,"occ/ear.webp":244,"occ/gold.webp":257,"occ/horse.webp":194,"occ/jade.webp":50,"occ/lion.webp":324,"occ/lion2.webp":203,"occ/mask.webp":152,"occ/naut.webp":78,"occ/pagoda.webp":81,"occ/phoenix.webp":228,"occ/sword.webp":207,"pagoda.glb":990,"phoenix.glb":241,"sword.glb":1698,"tex10/cheonin_C.webp":40,"tex10/cheonin_M.webp":1,"tex10/cheonin_N2.webp":104,"tex10/cheonin_R.webp":59,"tex10/cheonin_ao.webp":23,"tex12/crown_C.webp":321,"tex12/crown_M.webp":2,"tex12/crown_N2.webp":353,"tex12/crown_R.webp":96,"tex12/crown_ao.webp":3,"tex13/lion2_C.webp":64,"tex13/lion2_M.webp":1,"tex13/lion2_N2.webp":630,"tex13/lion2_R.webp":44,"tex13/lion2_ao.webp":16,"tex14/dog_C.webp":16,"tex14/dog_M.webp":1,"tex14/dog_N.webp":1,"tex14/dog_R.webp":14,"tex14/dog_ao.webp":1,"tex16/beast_C.webp":136,"tex16/beast_M.webp":329,"tex16/beast_N2.webp":577,"tex16/beast_ao.webp":329,"tex17/duck_C.webp":252,"tex17/duck_M.webp":72,"tex17/duck_N2.webp":447,"tex17/duck_ao.webp":8,"tex18/mask_C.webp":164,"tex18/mask_M.webp":193,"tex18/mask_N2.webp":72,"tex19/bell_C.webp":116,"tex19/bell_M.webp":147,"tex19/bell_N2.webp":362,"tex2/art2_C.webp":77,"tex2/art2_G.webp":157,"tex2/art2_N2.webp":174,"tex2/art2_ao.webp":31,"tex21/ear_C.webp":131,"tex21/ear_M.webp":1,"tex21/ear_N2.webp":50,"tex21/ear_R.webp":98,"tex21/ear_ao.webp":126,"tex22/sw_C.webp":274,"tex22/sw_M.webp":78,"tex22/sw_N2.webp":231,"tex22/sw_R.webp":142,"tex22/sw_ao.webp":16,"tex23/pg_C.webp":535,"tex23/pg_M.webp":1,"tex23/pg_N2.webp":210,"tex23/pg_R.webp":260,"tex23/pg_ao.webp":78,"tex3/art3_C.webp":49,"tex3/art3_N2.webp":75,"tex3/art3_P.webp":29,"tex3/art3_ao.webp":169,"tex4/art4_C.webp":231,"tex4/art4_M.webp":211,"tex4/art4_N2.webp":484,"tex4/art4_ao.webp":17,"tex5/T_24CL0016_C.webp":221,"tex5/T_24CL0016_N2.webp":444,"tex5/T_24CL0016_R.webp":217,"tex5/art5_ao.webp":97,"tex6/jade_C.webp":26,"tex6/jade_M.webp":1,"tex6/jade_N.webp":1,"tex6/jade_R.webp":11,"tex6/jade_ao.webp":6,"tex7/phoenix_C.webp":51,"tex7/phoenix_M.webp":1,"tex7/phoenix_N2.webp":53,"tex7/phoenix_R.webp":72,"tex7/phoenix_ao.webp":17,"tex8/horse_C.webp":25,"tex8/horse_M.webp":1,"tex8/horse_N2.webp":359,"tex8/horse_R.webp":63,"tex8/horse_ao.webp":33,"tex9/censer2_C.webp":23,"tex9/censer2_M.webp":1,"tex9/censer2_N2.webp":392,"tex9/censer2_R.webp":78,"tex9/censer2_ao.webp":15,"tex_in/T_24RE0001_C.webp":155,"tex_in/T_24RE0001_M.webp":185,"tex_in/T_24RE0001_N2.webp":181,"tex_in/ao.webp":99};      // 파일 크기(KB) — 불러오는 막대용
 
 const toolCursor=new THREE.Group(); toolCursor.visible=false; scene.add(toolCursor);
 const cursorRing=new THREE.Mesh(new THREE.RingGeometry(0.955,1,64),
@@ -1258,13 +1275,38 @@ function makeStand(h,s,y){
   g.position.y=y-h*s/2; return g;
 }
 const loading={};
+/* 파일을 한꺼번에(차례차례가 아니라) 받으면서 받은 양을 알려줌. 크기 표 SZ 는 묶을 때 채워짐 */
+async function grab(u,on,sg){
+  for(let k=0;;k++) try{
+    const r=await fetch(u,sg?{signal:sg}:undefined); if(!r.ok) throw new Error(r.status+' '+u);
+    if(!r.body||!r.body.getReader){ const b=await r.arrayBuffer(); on(b.byteLength); return b; }
+    const rd=r.body.getReader(), q=[]; let n=0;
+    for(;;){ const {done,value}=await rd.read(); if(done) break; q.push(value); n+=value.length; on(n); }
+    const o=new Uint8Array(n); let i=0; for(const c of q){ o.set(c,i); i+=c.length; } return o.buffer;
+  }catch(e){ if(k||(sg&&sg.aborted)) throw e; await new Promise(r=>setTimeout(r,700)); }     // 잠깐 끊기면 한 번 더
+}
+async function fetchAssets(as,on,sg){
+  const ks=['glb','c','m','n','r','ao','occ'].filter(k=>as[k]), us=[...new Set(ks.map(k=>as[k]))], size=u=>SZ[u.split('?')[0]]||200, got={}, all=us.reduce((s,u)=>s+size(u),0), url={};
+  const bufs=await Promise.all(us.map(u=>grab(u,n=>{ got[u]=Math.min(size(u),n/1024); on(us.reduce((s,v)=>s+(got[v]||0),0)/all); },sg)));
+  const o=Object.assign({},as); us.forEach((u,i)=>{ if(u!==as.glb) url[u]=URL.createObjectURL(new Blob([bufs[i]],{type:/\.png/.test(u)?'image/png':'image/webp'})); });
+  ks.forEach(k=>{ if(k!=='glb') o[k]=url[as[k]]; }); o.n2=/_N2\./.test(as.n); o.glb=bufs[us.indexOf(as.glb )]; o.free=()=>Object.values(url).forEach(x=>URL.revokeObjectURL(x)); return o;
+}
+/* 다른 유물을 고르면 먼저 받던 것은 멈춤 → 고른 유물이 회선을 다 씀 */
+const stops={};
+function stopOthers(id){ for(const k in stops) if(k!==id) stops[k].abort(); }
+/* 꺼내는 중 표시: 금방 끝나면 아예 안 보이고, 기다려야 할 때만 나타남 */
+const Ld={id:null,t:0,
+  begin(id,intro){ clearTimeout(this.t); this.id=id; $('#ld').classList.toggle('lt',!!intro); if(!intro) $('#ld').classList.remove('pre'); $('#ldName').textContent=intro?'유물을 꺼내는 중':A(id).sn; this.set(id,this.p[id]||0); this.t=setTimeout(()=>$('#ld').classList.add('show'),220); },
+  p:{}, set(id,v){ this.p[id]=v; if(id!==this.id) return; const k=Math.min(100,Math.round(v*100)); $('#ldBar').style.setProperty('--w',k+'%'); $('#ldPct').textContent=k+'%'; $('#ldBar').setAttribute('aria-valuenow',k); },
+  end(id,ok){ if(ok&&id===this.id) this.set(id,1); delete this.p[id]; if(id!==this.id) return; clearTimeout(this.t); this.id=null; $('#ld').classList.remove('show','pre'); } };
 function loadArtifact(id, cb){
   if(targets[id]){ cb(targets[id]); return; }
   if(loading[id]){ loading[id].push(cb); return; }
   const a=A(id); if(!a){ cb(null); return; }
-  loading[id]=[cb]; const fin=t=>{ const q=loading[id]; delete loading[id]; q.forEach(f=>f(t)); };
-  const as=a.assets;
-  new THREE.GLTFLoader().load(as.glb, (gltf)=>{
+  loading[id]=[cb]; let as=null; const fin=t=>{ const q=loading[id]; delete loading[id]; delete stops[id]; Ld.end(id,!!t); if(as) as.free(); q.forEach(f=>f(t)); };
+  const breath=()=>new Promise(r=>setTimeout(r,40));                    // 무거운 계산 앞에서 막대가 그려질 틈
+  const ac=window.AbortController?new AbortController():null; if(ac) stops[id]=ac;
+  fetchAssets(a.assets,v=>Ld.set(id,v*.9),ac&&ac.signal).then(async o=>{ as=o; delete stops[id]; Ld.set(id,.93); await breath(); new THREE.GLTFLoader().parse(as.glb,'', (gltf)=>{
     const obj=gltf.scene, meshes=[]; obj.traverse(o=>{ if(o.isMesh) meshes.push(o); });
     if(!meshes.length){ fin(null); return; }
     meshes.forEach(m=>{ if(!m.geometry.attributes.normal) m.geometry.computeVertexNormals(); });  // 노멀 없는 메시 대비
@@ -1281,7 +1323,7 @@ function loadArtifact(id, cb){
     group.traverse(o=>{ if(o.isMesh){ o.castShadow=o.receiveShadow=true; o.layers.enable(1); } });   // 1번 층: 빛기둥이 가려지는 깊이 계산용
     scene.add(group); group.updateMatrixWorld(true);
     const gray=u=>new Promise(r=>loadGray(u,r));
-    Promise.all([gray(as.ao),gray(as.occ)]).then(([mask,occ])=>{
+    Promise.all([gray(as.ao),gray(as.occ)]).then(async ([mask,occ])=>{ Ld.set(id,.97); await breath();
       let wait=meshes.length; const v=new THREE.Vector3(), pal=grimePalette(a.pal||a.material);
       const ready=()=>{ if(--wait) return;
         const t=makeWrapper(group,a.name,subs);
@@ -1294,7 +1336,7 @@ function loadArtifact(id, cb){
       const subs=meshes.map(mesh=>{ const ws=mesh.getWorldScale(v).x, sub=buildCleanTarget(mesh,group,mask,occ,a.name,buildPosMap(mesh,ws),as.seedAO,as.accV); sub.ws=ws; return sub; });
       subs.forEach((sub,i)=>applyMaterial(meshes[i],sub,as,pal,sub.ws,ready));
     }).catch(e=>{ console.error('artifact build failed',id,e); fin(null); });
-  }, undefined, (err)=>{ console.error('glb load failed',id,err); fin(null); });
+  }, (err)=>{ console.error('glb parse failed',id,err); fin(null); }); }).catch(err=>{ if(!(ac&&ac.signal.aborted)) console.error('load failed',id,err); fin(null); });
 }
 function setActive(id,t){
   if(active&&active!==t){ active.group.visible=false; if(active.stand) active.stand.visible=false; }
@@ -1354,9 +1396,9 @@ let hintTimer=0,toastTimer=0;
 function showHint(){ $('#hint').innerHTML=HINT; $('#hint').classList.add('show'); clearTimeout(hintTimer); hintTimer=setTimeout(hideHint,6000); }
 function hideHint(){ $('#hint').classList.remove('show'); }
 function toast(msg,ms){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),ms||1700); }
-function openHelp(){ hideHint(); disarmReset(); mvReady(); $('#helpWrap').classList.add('show'); }
+function openHelp(rec){ rec=rec===true; $('#helpWrap').classList.toggle('rec',rec); $('#helpPanel h2').textContent=rec?'기록':'도움말'; hideHint(); disarmReset(); mvReady(); $('#helpWrap').classList.add('show'); }
 function closeHelp(){ $('#helpWrap').classList.remove('show'); disarmReset(); }
-$('#helpBtn').onclick=openHelp; $('#helpClose').onclick=closeHelp; $('#helpWrap').onclick=e=>{ if(e.target===$('#helpWrap')) closeHelp(); };
+$('#helpBtn').onclick=openHelp; $('#toRec').onclick=()=>openHelp(true); $('#helpClose').onclick=closeHelp; $('#helpWrap').onclick=e=>{ if(e.target===$('#helpWrap')) closeHelp(); };
 addEventListener('keydown',e=>{ if(e.key==='Escape') closeHelp(); if(screenNow==='game'&&'123'.includes(e.key)&&e.key) selectTool(['blow','brush','swab'][e.key-1]); });
 /* 전체 초기화 — 실수 방지 2단계 확인 */
 let _resetArmed=false,_resetT=0;
@@ -1381,9 +1423,9 @@ async function mvMerge(txt){ txt=(txt||'').replace(/\s+/g,''); const i=txt.index
     if(R[id]) restored[id]=true; if(U[id]) unlocked[id]=true; if(restored[id]) n++; }
   localStorage.setItem(SAVE_KEY,JSON.stringify({restored,unlocked,cur:curArtifact})); for(const [k,v] of put) v===null?localStorage.removeItem(k):localStorage.setItem(k,v);
   return n; }
-$('#mvOut').onclick=async()=>{ const t=await _mv; if(!t){ mvMsg('기록을 만들지 못했습니다. 도움말을 닫았다가 다시 열어 주세요.'); return; } let ok=false;
+$('#mvOut').onclick=async()=>{ const t=await _mv; if(!t){ mvMsg('기록을 만들지 못했습니다. 창을 닫았다가 다시 열어 주세요.'); return; } let ok=false;
   try{ await navigator.clipboard.writeText(t); ok=true; }catch(e){ const x=document.createElement('textarea'); x.value=t; x.style.cssText='position:fixed;left:0;top:0;opacity:0'; document.body.appendChild(x); x.select(); try{ ok=document.execCommand('copy'); }catch(e){} x.remove(); }
-  mvMsg(ok?'복사했습니다. 새로 추가한 앱의 도움말에서 붙여 넣으세요.':'복사하지 못했습니다. 다시 눌러 주세요.'); };
+  mvMsg(ok?'복사했습니다. 새로 추가한 앱의 수장고에서 [기록]을 눌러 붙여 넣으세요.':'복사하지 못했습니다. 다시 눌러 주세요.'); };
 $('#mvIn').onclick=async()=>{ let t=null; try{ t=await navigator.clipboard.readText(); }catch(e){ mvMsg('붙여넣기를 허용해 주세요.'); return; }
   let n=-1; try{ if(active) saveAll(); n=await mvMerge(t); }catch(e){}
   if(n<0){ mvMsg('복사한 기록이 없습니다. 쓰던 앱에서 먼저 복사해 주세요.'); return; }
@@ -1433,6 +1475,7 @@ const PANEL={intro:'#intro',game:'#dock',finish:'#finish'};
 function goto(scr){
   if(screenNow!==scr&&screenNow!=='intro'&&scr!=='intro') Snd.page();
   if(screenNow==='game'&&scr!=='game') saveAll();
+  if(screenNow==='intro'&&scr!=='intro'&&$('#ld').classList.contains('lt')){ clearTimeout(Ld.t); Ld.id=null; $('#ld').classList.remove('show','pre'); }
   screenNow=scr; document.body.dataset.s=scr; document.body.classList.toggle('ingame',scr==='game');
   for(const k in PANEL) $(PANEL[k]).classList.toggle('show',k===scr);
   $('#navG').classList.toggle('show',scr==='game'); $('#navS').classList.toggle('show',scr==='game'); $('#navF').classList.toggle('show',scr==='finish');
@@ -1480,6 +1523,7 @@ let _starting=0;
 function startGame(id,card,fresh){
   Snd.resume(); const a=A(id); if(!a||!a.playable||!unlocked[id]) return;
   const my=++_starting; if(card){ $$('.p.busy').forEach(x=>{ x.classList.remove('busy'); x.querySelector('.n').textContent=A(x.dataset.id).sn; }); card.classList.add('busy'); card.querySelector('.n').textContent='꺼내는 중'; }
+  stopOthers(id); if(!targets[id]) Ld.begin(id);
   loadArtifact(id,(t)=>{
     if(my!==_starting){ if(t&&t!==active) setTimeout(()=>disposeOthers(curArtifact),0); return; }
     if(!t){ toast('유물을 불러오지 못했습니다'); if(card){ card.classList.remove('busy'); card.querySelector('.n').textContent=a.sn; } return; }
@@ -1495,7 +1539,7 @@ window.__play=function(id){ unlocked[id]=true; startGame(id); };
 $('#toCodex').onclick=()=>goto('codex'); $('#codexBack').onclick=()=>goto('hub');
 $('#finHome').onclick=()=>goto('hub');
 $('#finReplay').onclick=()=>{ clearDirt(curArtifact); startGame(curArtifact,null,true); };
-$('#finNext').onclick=()=>{ const n=nextId(); if(n){ $('#finNext span').textContent='꺼내는 중'; startGame(n); } else goto('codex'); };
+$('#finNext').onclick=()=>{ const n=nextId(); if(n){ startGame(n); } else goto('codex'); };
 $('#finCmp').onclick=()=>setCompare(!cmpOn);
 /* 복원 전후 비교: 선을 끌어 옮기며 비교 */
 function setSplit(x){ x=Math.max(20,Math.min(innerWidth-viewOff.r-20,x)); $('#cmp').style.left=x+'px'; cmpX=x; }
@@ -1659,7 +1703,7 @@ addEventListener('contextmenu',e=>e.preventDefault());
 /* 첫 유물 불러오기 */
 goto('intro');
 (function(){ const id=featuredId(); b=$('#startBtn'); b.disabled=false; b.textContent='입장';      // 유물을 다 받기 전에도 들어갈 수 있게
-  loadArtifact(id,t=>{ if(!t) return; if(_starting&&active){ if(t!==active) setTimeout(()=>disposeOthers(curArtifact),0); return; } if(_starting) return;
+  Ld.begin(id,true); loadArtifact(id,t=>{ if(!t) return; if(_starting&&active){ if(t!==active) setTimeout(()=>disposeOthers(curArtifact),0); return; } if(_starting) return;
     setActive(id,t); fillNames(A(id)); setNext(); camPhi=1.28; frameArtifact(t,true); }); })();
 
 /* ---------- 메인 루프 ---------- */
