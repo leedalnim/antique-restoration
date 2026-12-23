@@ -1,7 +1,0 @@
-// 플레이어 흐름: 대충 닦은 뒤 '남은 곳 찾기'만 눌러 가운데를 닦아 완성되는지
-const H=require('./h');(async()=>{const id=process.argv[2];setTimeout(()=>{console.log('TIMEOUT',id);process.exit(1)},58000);
-const {page,errs}=await H.open({vp:{width:800,height:640}});await page.evaluate(()=>{Post.render=()=>{};});await H.play(page,id);
-const r=await page.evaluate(N0=>{const out={got:0,left:0},P=()=>+(100-100*active.remain/active.initRemain).toFixed(1);const sweepV=(t,step,x0,x1,y0,y1)=>{for(let y=y0;y<y1;y+=step)for(let x=x0;x<x1;x+=step){const h=pick(x,y);if(h)h.sub.dab(h.l.x,h.l.y,h.l.z,h.ln.x,h.ln.y,h.ln.z,TOOLS[t].wr/h.sub.ws,TOOLS[t],1.5,out);}};
- for(const ph of [.8,1.5,2.2])for(let k=0;k<6;k++){camTheta=k*1.047;camPhi=ph;camera.clearViewOffset();camTarget.set(0,homeY,0);camR=3.7;placeCamera();camera.updateMatrixWorld();for(const t of ['blow','brush','swab'])sweepV(t,44,120,680,8,640);}
- active.sample();updateProgressUI();const log=[P()];let n=0;for(;n<+N0;n++){if(active.done)break;findLeft();if(active.done||!camGoal)break;camTheta=camGoal.th;camPhi=camGoal.ph;camTarget.copy(camTargetGoal);camR=camRTarget;placeCamera();camera.updateMatrixWorld();for(let q=0;q<2;q++)for(const t of ['blow','brush','swab'])sweepV(t,30,270,530,190,450);active.sample();updateProgressUI();log.push([P(),+__f.miss.toFixed(3),__f.hid]);if(P()>=96)break;}
- return {log,n:n+1,bars:active.bars.map(b=>+b.toFixed(2)),done:active.done}},process.argv[3]||14).catch(e=>e.message.slice(0,400));console.log(id,JSON.stringify(r),errs.slice(0,3).join('|'));process.exit(0)})()
