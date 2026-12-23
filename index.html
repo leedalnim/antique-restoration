@@ -8,7 +8,7 @@
 <link rel="preload" as="image" href="ui/hanji.webp?v=84b620a" fetchpriority="high">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://gcore.jsdelivr.net" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0b0806">
+<meta name="theme-color" content="#080605">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/favicon-64.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -19,15 +19,14 @@
 <style>
 @font-face{font-family:'ChusaLove';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2205@1.0/ChusaLove.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'MapoGeumbitnaru';src:url('https://gcore.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/MapoGoldenPierA.woff') format('woff');font-weight:normal;font-display:swap}
-:root{--k:#241c15;--s:#6d5c45;--r:#a92a1a;--lt:#e6dabf;--hj:url(ui/hanji.webp?v=84b620a);--sb:env(safe-area-inset-bottom);--st:env(safe-area-inset-top);--pt:var(--st)}
-/* 아이폰 홈 화면 앱은 상태바 아래까지 흐린 그늘을 덮음 → 글씨·버튼은 그 아래에서 시작 */
-.app{--pt:min(calc(var(--st)*9),calc(var(--st) + 36px))}
+:root{--k:#241c15;--s:#6d5c45;--r:#a92a1a;--lt:#e6dabf;--hj:url(ui/hanji.webp?v=84b620a);--sb:env(safe-area-inset-bottom);--st:env(safe-area-inset-top);--pt:0px;--top:0px}
+.app{--pt:14px}   /* 상태바 바로 밑에 글씨가 붙지 않게 */
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 button{appearance:none;-webkit-appearance:none;font:inherit;color:inherit;background:none;border:0;cursor:pointer;white-space:nowrap}
 button:focus-visible{outline:2px solid var(--r);outline-offset:4px}
 html{height:var(--H,100%)}
-body{position:fixed;top:0;left:0;transform:translateZ(0);scroll-padding-top:var(--pt)}   /* transform: 안쪽 고정 요소들이 이 상자를 기준으로 놓임 */
-body{width:100%;height:var(--H,100%)}
+body{position:fixed;top:var(--top);left:0;transform:translateZ(0);scroll-padding-top:var(--pt)}   /* transform: 안쪽 고정 요소들이 이 상자를 기준으로 놓임 */
+body{width:100%;height:calc(var(--H,100%) - var(--top))}
 html,body{overflow:hidden;overscroll-behavior:none;touch-action:none;background:#080605}
 body{font-family:'MapoGeumbitnaru',serif;color:var(--k);word-break:keep-all}
 svg.i{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;width:1.25em;height:1.25em;flex:none}
@@ -214,11 +213,12 @@ canvas{display:block;cursor:grab}
 .src{margin:0 250px 48px 64px;font-size:13px;color:#7d6b52;line-height:1.7}.L-mo .src{margin:0 88px calc(40px + var(--sb)) 18px}
 .none{font-size:17px;color:var(--s);line-height:1.9}
 
-/* 아이폰 앱: 밝은 한지 화면도 상태바 자리는 어둡게 두고 그 아래부터 찢긴 한지가 시작 → 시계가 읽히고 그늘이 얼룩져 보이지 않음 */
-.app .L-mo .page{background:#0b0806}
-.app .L-mo .page:before{content:"";position:absolute;left:0;right:0;bottom:0;top:min(calc(var(--st)*9),calc(var(--st) + 23px));background:#eadfc6 var(--hj);background-size:640px;background-position:0 -19px}
-.app .L-mo .page:after{top:calc(var(--st) + 4px)}
-.app .L-mo .page .scroll{top:min(calc(var(--st)*9),calc(var(--st) + 22px))}
+/* 상태바가 있는 화면: 어두운 상태바 바로 아래에서 찢긴 한지가 시작 */
+.app .L-mo .page{background:#080605}
+.app #stage:after{content:"";position:absolute;left:0;right:0;top:0;height:110px;background:linear-gradient(#080605,rgba(8,6,5,.55) 45%,transparent);pointer-events:none}   /* 상태바 바탕색에서 3D 화면으로 자연스럽게 이어짐 */
+.app .L-mo .page:before{content:"";position:absolute;left:0;right:0;bottom:0;top:19px;background:#eadfc6 var(--hj);background-size:640px;background-position:0 -19px}
+.app .L-mo .page:after{top:0}
+.app .L-mo .page .scroll{top:19px}
 .app .L-mo .gr,.app .L-mo .cx{margin-top:14px}
 
 /* 도움말 */
@@ -236,10 +236,13 @@ canvas{display:block;cursor:grab}
 <body class="L-pc">
 <script>
 /* 첫 그림부터 휴대폰·PC 배치를 바로 정함(나중에 정하면 첫 화면 글씨가 커졌다 작아짐).
-   아이폰 홈 화면 앱은 화면 높이를 상태바만큼 짧게 알려줘 아래에 검은 띠가 남음 → 실제 화면 높이를 씀 */
-window.__lay=function(){ var d=document.documentElement,w=innerWidth,h=innerHeight,app=navigator.standalone===true,g=app&&w===screen.width?screen.height-h:0;
-  if(g>0&&g<130) h=screen.height; window.VH=h; d.style.setProperty('--H',h+'px'); d.classList.toggle('app',app);
-  var pc=w>=h*1.12&&w>=640; document.body.classList.toggle('L-pc',pc); document.body.classList.toggle('L-mo',!pc); };
+   앱 전체를 상태바 '아래'에서 시작: iOS 26부터 상태바 밑으로 화면이 지나가면 그 자리를 뿌옇게 덮음 → 상태바 뒤에는 바탕색만 둔다.
+   홈 화면 앱은 화면 높이를 상태바만큼 짧게 알려줘 아래에 검은 띠가 남기도 함 → 그럴 때만 실제 화면 높이를 씀 */
+window.__lay=function(){ var d=document.documentElement,b=document.body,w=innerWidth,h=innerHeight,app=navigator.standalone===true,p=document.createElement('i');
+  p.style.cssText='position:absolute;visibility:hidden;height:var(--st)'; b.appendChild(p); var top=Math.round(p.getBoundingClientRect().height)||0; p.remove();
+  var g=app&&top>0&&w===screen.width?screen.height-h:0; if(g>0&&g<130) h=screen.height;
+  window.TOP=top; window.VH=h-top; d.style.setProperty('--H',h+'px'); d.style.setProperty('--top',top+'px'); d.classList.toggle('app',top>0);
+  var pc=w>=VH*1.12&&w>=640; b.classList.toggle('L-pc',pc); b.classList.toggle('L-mo',!pc); return w+'x'+VH+'+'+top; };
 __lay(); addEventListener('resize',__lay);
 </script>
 <div id="stage"></div>
@@ -1277,6 +1280,8 @@ function findLeft(){
   camGoal={th:nearTurn(best.th),ph:best.ph}; spinV=tiltV=0; camTargetGoal.copy(best.T); camRTarget=best.R; heatT=2.6;
   const s=active.bars; toast(active.pct<45?'겉먼지는 블로워가 빠릅니다':s[1]<s[2]?'찌든 때는 세척솔로 벗겨집니다':'좁은 틈은 면봉으로 닦입니다',2600);
 }
+/* 상태바 높이는 앱이 뜬 뒤에야 알려주는 경우가 있어 몇 번 더 확인 */
+{ let was=__lay(); for(const t of [120,500,1500]) setTimeout(()=>{ const n=__lay(); if(n!==was){ was=n; dispatchEvent(new Event('resize')); } },t); }
 addEventListener('resize',()=>{ camera.aspect=innerWidth/VH; renderer.setSize(innerWidth,VH); Post.size(); const keep=camR/homeR; frameArtifact(active); camRTarget=homeR*Math.min(1.3,keep); viewOff.x=viewOff.tx; viewOff.y=viewOff.ty; fitNames(); });
 
 /* 인트로 뒤에 세울 유물: 지금 복원할 차례 → 없으면 마지막 복원 유물 */
@@ -1462,12 +1467,12 @@ function endBrush(){ brush=null; lastHit=null; trail.length=0; Snd.stopClean(); 
 el.addEventListener('pointerdown',e=>{
   try{ el.setPointerCapture(e.pointerId); }catch(_){}
   Snd.resume(); hideHint(); camGoal=null; spinV=tiltV=0;
-  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  pointers.set(e.pointerId,{x:e.clientX,y:(e.clientY-TOP)});
   if(pointers.size===1){
-    lastX=e.clientX; lastY=e.clientY; lastHit=null; tapInfo={x:e.clientX,y:e.clientY};
+    lastX=e.clientX; lastY=(e.clientY-TOP); lastHit=null; tapInfo={x:e.clientX,y:(e.clientY-TOP)};
     if(e.pointerType==='mouse'&&e.button===1) dragKind='pan';
     else if(cmpOn&&e.button!==2){ dragKind='split'; setSplit(e.clientX); }
-    else if(screenNow==='game'&&active&&!active.done&&!(e.pointerType==='mouse'&&e.button===2)&&pick(e.clientX,e.clientY)){ dragKind='clean'; brush={x:e.clientX,y:e.clientY}; trail=[[e.clientX,e.clientY]]; }
+    else if(screenNow==='game'&&active&&!active.done&&!(e.pointerType==='mouse'&&e.button===2)&&pick(e.clientX,(e.clientY-TOP))){ dragKind='clean'; brush={x:e.clientX,y:(e.clientY-TOP)}; trail=[[e.clientX,(e.clientY-TOP)]]; }
     else dragKind='orbit';                                         // 빈 곳·오른쪽 버튼 → 회전
     if(dragKind!=='clean') el.style.cursor='grabbing';
   }else if(pointers.size===2){
@@ -1476,19 +1481,19 @@ el.addEventListener('pointerdown',e=>{
   }
 });
 el.addEventListener('pointermove',e=>{
-  if(!pointers.has(e.pointerId)){ if(e.pointerType==='mouse') hover={x:e.clientX,y:e.clientY}; return; }
-  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(!pointers.has(e.pointerId)){ if(e.pointerType==='mouse') hover={x:e.clientX,y:(e.clientY-TOP)}; return; }
+  pointers.set(e.pointerId,{x:e.clientX,y:(e.clientY-TOP)});
   if(pointers.size>=2){
     const p=[...pointers.values()], d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
     if(pinchD>0&&d>0){ zoomBy(pinchD/d); camR=camRTarget; } pinchD=d;
     const cx=(p[0].x+p[1].x)/2, cy=(p[0].y+p[1].y)/2; camTheta-=(cx-lastCX)*.006; camPhi=clampPhi(camPhi-(cy-lastCY)*.005); lastCX=cx; lastCY=cy; return;
   }
-  const dx=e.clientX-lastX, dy=e.clientY-lastY; lastX=e.clientX; lastY=e.clientY;
-  if(dragKind==='clean'){ if(brush){ brush.x=e.clientX; brush.y=e.clientY; trail.push([e.clientX,e.clientY]); } }
+  const dx=e.clientX-lastX, dy=(e.clientY-TOP)-lastY; lastX=e.clientX; lastY=(e.clientY-TOP);
+  if(dragKind==='clean'){ if(brush){ brush.x=e.clientX; brush.y=(e.clientY-TOP); trail.push([e.clientX,(e.clientY-TOP)]); } }
   else if(dragKind==='split') setSplit(e.clientX);
   else if(dragKind==='pan') panBy(dx,dy);
   else if(dragKind==='orbit'){ camTheta-=dx*.0065; camPhi=clampPhi(camPhi-dy*.005); spinV=-dx*.0065*60; tiltV=-dy*.005*60; }
-  if(tapInfo&&Math.hypot(e.clientX-tapInfo.x,e.clientY-tapInfo.y)>10) tapInfo=null;
+  if(tapInfo&&Math.hypot(e.clientX-tapInfo.x,(e.clientY-TOP)-tapInfo.y)>10) tapInfo=null;
 });
 let lastTapT=0,lastTapX=0,lastTapY=0;
 function focusAt(x,y){ const h=pick(x,y); if(!h) return; camTargetGoal.copy(h.point); camRTarget=Math.max(camMin(),camR*.6); }   // 두 번 누른 지점을 확대
@@ -1497,8 +1502,8 @@ function endPointer(e){
   if(dragKind!=='orbit') spinV=tiltV=0; const was=dragKind; if(pointers.size===0) dragKind=null; else dragKind='idle';
   endBrush(); if(e.pointerType!=='mouse'||was!=='clean') hideTool(); el.style.cursor='';
   if(tapInfo){ const now=performance.now();
-    if(now-lastTapT<330&&Math.hypot(e.clientX-lastTapX,e.clientY-lastTapY)<34){ focusAt(e.clientX,e.clientY); lastTapT=0; } else { lastTapT=now; lastTapX=e.clientX; lastTapY=e.clientY; } }
-  tapInfo=null; if(e.pointerType==='mouse') hover={x:e.clientX,y:e.clientY};
+    if(now-lastTapT<330&&Math.hypot(e.clientX-lastTapX,(e.clientY-TOP)-lastTapY)<34){ focusAt(e.clientX,(e.clientY-TOP)); lastTapT=0; } else { lastTapT=now; lastTapX=e.clientX; lastTapY=(e.clientY-TOP); } }
+  tapInfo=null; if(e.pointerType==='mouse') hover={x:e.clientX,y:(e.clientY-TOP)};
 }
 ['pointerup','pointercancel'].forEach(k=>addEventListener(k,endPointer));
 el.addEventListener('lostpointercapture',endPointer);
