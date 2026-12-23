@@ -229,6 +229,8 @@ canvas{display:block;cursor:grab}
 #helpBody{display:grid;grid-template-columns:auto 1fr;gap:10px 18px;font-size:15.5px;line-height:1.6;color:#4b3e2c}
 #helpBody b{font-weight:400;color:var(--r);white-space:nowrap}
 #helpClose{position:absolute;right:20px;top:26px;padding:10px;font-size:18px}
+#mv{margin-top:20px;padding-top:16px;border-top:1px solid rgba(75,62,44,.25);font-size:15.5px;line-height:1.6;color:#4b3e2c}#mv b{font-weight:400;color:var(--r)}#mv p{margin:2px 0 10px;word-break:keep-all}
+#mv div{display:flex;gap:10px}#mv button{flex:1;padding:11px 6px;border:1px solid rgba(75,62,44,.5);font-size:15.5px;color:#4b3e2c;white-space:nowrap}#mv button:active{background:rgba(75,62,44,.12)}#mv #mvMsg{margin:10px 0 0;color:var(--r)}#mvMsg:empty{display:none}
 #resetAll{margin-top:22px;padding:8px 0;font-size:14.5px;color:var(--s);text-decoration:underline;text-underline-offset:4px}#resetAll.armed{color:var(--r)}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 </style>
@@ -313,6 +315,8 @@ __lay(); addEventListener('resize',__lay);
 <div id="helpWrap"><div id="helpPanel" role="dialog" aria-label="도움말">
   <h2>도움말</h2><button id="helpClose" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div id="helpBody"></div>
+  <div id="mv"><b>기록 옮기기</b><p>홈 화면에 앱을 새로 추가했을 때, 쓰던 앱에서 복사해 새 앱에 붙여 넣으세요.</p>
+    <div><button id="mvOut">기록 복사</button><button id="mvIn">기록 붙여넣기</button></div><p id="mvMsg" role="status"></p></div>
   <button id="resetAll"></button>
 </div></div>
 
@@ -1337,7 +1341,7 @@ let hintTimer=0,toastTimer=0;
 function showHint(){ $('#hint').innerHTML=HINT; $('#hint').classList.add('show'); clearTimeout(hintTimer); hintTimer=setTimeout(hideHint,6000); }
 function hideHint(){ $('#hint').classList.remove('show'); }
 function toast(msg,ms){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),ms||1700); }
-function openHelp(){ hideHint(); disarmReset(); $('#helpWrap').classList.add('show'); }
+function openHelp(){ hideHint(); disarmReset(); mvReady(); $('#helpWrap').classList.add('show'); }
 function closeHelp(){ $('#helpWrap').classList.remove('show'); disarmReset(); }
 $('#helpBtn').onclick=openHelp; $('#helpClose').onclick=closeHelp; $('#helpWrap').onclick=e=>{ if(e.target===$('#helpWrap')) closeHelp(); };
 addEventListener('keydown',e=>{ if(e.key==='Escape') closeHelp(); if(screenNow==='game'&&'123'.includes(e.key)&&e.key) selectTool(['blow','brush','swab'][e.key-1]); });
@@ -1347,6 +1351,30 @@ function disarmReset(){ _resetArmed=false; clearTimeout(_resetT); const b=$('#re
 disarmReset();
 $('#resetAll').onclick=()=>{ if(_resetArmed){ _resetting=true; try{ localStorage.clear(); }catch(e){} location.reload(); return; }
   _resetArmed=true; const b=$('#resetAll'); b.classList.add('armed'); b.textContent='한 번 더 누르면 모두 지워집니다'; clearTimeout(_resetT); _resetT=setTimeout(disarmReset,3500); };
+
+/* 기록 옮기기 — 홈 화면 앱마다 저장 공간이 따로라서, 복사해 새 앱에 붙여 넣는다. 합칠 때는 더 많이 닦인 쪽을 남겨 기록이 줄지 않는다 */
+const MV='유물복원공방기록:'; let _mv=null;
+const mvMsg=t=>{ $('#mvMsg').textContent=t; };
+const _pipe=async(u8,S)=>new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(S)).arrayBuffer());
+async function mvPack(){ saveAll(); const o={g:JSON.parse(localStorage.getItem(SAVE_KEY)||'{}'),d:{}};
+  for(const a of ARTIFACTS){ const v=localStorage.getItem('arDirt_'+a.id); if(v) o.d[a.id]=v; }
+  const u=new TextEncoder().encode(JSON.stringify(o)); return MV+(window.CompressionStream?'z'+_b64enc(await _pipe(u,new CompressionStream('gzip'))):'r'+_b64enc(u)); }
+function mvReady(){ mvMsg(''); _mv=mvPack().catch(()=>null); }                 // 도움말을 열 때 미리 만들어 둠(누른 순간 바로 복사되어야 아이폰이 허락)
+async function mvMerge(txt){ txt=(txt||'').replace(/\s+/g,''); const i=txt.indexOf(MV); if(i<0) return -1; const k=txt[i+MV.length]; let u=_b64dec(txt.slice(i+MV.length+1)); if(k==='z') u=await _pipe(u,new DecompressionStream('gzip'));
+  const o=JSON.parse(new TextDecoder().decode(u)), g=o.g||{}, R=g.restored||{}, U=g.unlocked||{}, D=o.d||{}; let n=0; const put=[];
+  for(const a of ARTIFACTS){ const id=a.id, k='arDirt_'+id, mine=localStorage.getItem(k), whole=restored[id]&&!mine; let v=typeof D[id]==='string'?D[id]:null;
+    if(v&&!whole){ const x=_b64dec(v); if(mine){ const y=_b64dec(mine); if(x.length===y.length) for(let j=0;j<x.length;j++) if(y[j]<x[j]) x[j]=y[j]; v=_b64enc(x); } put.push([k,v]); }
+    else if(R[id]&&!v&&mine) put.push([k,null]);
+    if(R[id]) restored[id]=true; if(U[id]) unlocked[id]=true; if(restored[id]) n++; }
+  localStorage.setItem(SAVE_KEY,JSON.stringify({restored,unlocked,cur:curArtifact})); for(const [k,v] of put) v===null?localStorage.removeItem(k):localStorage.setItem(k,v);
+  return n; }
+$('#mvOut').onclick=async()=>{ const t=await _mv; if(!t){ mvMsg('기록을 만들지 못했습니다. 도움말을 닫았다가 다시 열어 주세요.'); return; } let ok=false;
+  try{ await navigator.clipboard.writeText(t); ok=true; }catch(e){ const x=document.createElement('textarea'); x.value=t; x.style.cssText='position:fixed;left:0;top:0;opacity:0'; document.body.appendChild(x); x.select(); try{ ok=document.execCommand('copy'); }catch(e){} x.remove(); }
+  mvMsg(ok?'복사했습니다. 새로 추가한 앱의 도움말에서 붙여 넣으세요.':'복사하지 못했습니다. 다시 눌러 주세요.'); };
+$('#mvIn').onclick=async()=>{ let t=null; try{ t=await navigator.clipboard.readText(); }catch(e){ mvMsg('붙여넣기를 허용해 주세요.'); return; }
+  let n=-1; try{ if(active) saveAll(); n=await mvMerge(t); }catch(e){}
+  if(n<0){ mvMsg('복사한 기록이 없습니다. 쓰던 앱에서 먼저 복사해 주세요.'); return; }
+  _resetting=true; mvMsg('기록을 옮겼습니다. 완성한 유물 '+n+'점'); setTimeout(()=>location.reload(),1300); };
 
 function selectTool(id){ tool=id; $$('.tool').forEach(x=>x.classList.toggle('on',x.dataset.tool===id)); }
 $$('.tool').forEach(b=>b.onclick=()=>selectTool(b.dataset.tool));
