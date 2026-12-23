@@ -254,9 +254,9 @@ __lay(); addEventListener('resize',__lay);
   <div class="prog"><div id="pDust"><i></i><span>겉먼지</span></div><div id="pCrust"><i></i><span>찌든 때</span></div><div id="pCrev"><i></i><span>틈새</span></div></div>
   <div class="nmbox"><div class="v name" id="gName"></div><div class="meta" id="gMeta"></div><div class="seal gbo" id="gSeal"></div></div>
   <div id="tools"><div class="dye"></div>
-    <button class="tool" data-tool="blow"><span class="im" style="background-image:url(ui/t_blow.webp?v=687d44e)"></span><span class="nm">블로워<small>겉먼지</small></span></button>
-    <button class="tool" data-tool="brush"><span class="im" style="background-image:url(ui/t_brush.webp?v=1ec9503)"></span><span class="nm">세척솔<small>찌든 때</small></span></button>
-    <button class="tool" data-tool="swab"><span class="im" style="background-image:url(ui/t_swab.webp?v=74ba3ec)"></span><span class="nm">면봉<small>틈새</small></span></button>
+    <button class="tool" data-tool="blow"><span class="im" style="background-image:url(ui/t_blow.webp?v=343484f)"></span><span class="nm">블로워<small>겉먼지</small></span></button>
+    <button class="tool" data-tool="brush"><span class="im" style="background-image:url(ui/t_brush.webp?v=32dce8a)"></span><span class="nm">세척솔<small>찌든 때</small></span></button>
+    <button class="tool" data-tool="swab"><span class="im" style="background-image:url(ui/t_swab.webp?v=9d3fdff)"></span><span class="nm">면봉<small>틈새</small></span></button>
   </div>
 </div>
 <div id="navG" class="nav n1">
@@ -1094,79 +1094,95 @@ const toolCursor=new THREE.Group(); toolCursor.visible=false; scene.add(toolCurs
 const cursorRing=new THREE.Mesh(new THREE.RingGeometry(0.955,1,64),
   new THREE.MeshBasicMaterial({color:0xffe9b0,transparent:true,opacity:0.34,side:THREE.DoubleSide,depthWrite:false}));
 scene.add(cursorRing); cursorRing.visible=false;
+/* ---------- 도구 세 가지: 끝이 원점, 손잡이는 -z 쪽 ----------
+   깎은 모양은 단면을 돌려 만들고, 붓털과 솜털은 한 올씩 심음. uBend: 털끝이 쏠리는 방향(x,y)과 눌린 정도(z) */
+const TOOLMODELS={}, uBend={value:new THREE.Vector3()}, bendV=new THREE.Vector2(), bendG=new THREE.Vector2(), toolPrev=new THREE.Vector3();
+let scrubPulse=0, bulb=null;
 function buildTools(){
-  const M=(c,r,m)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-  const tools={};
-  { const g=new THREE.Group();
-    const bodyMat=M(0x3a3f47,0.5,0.3), accent=M(0xd8ad58,0.35,0.8), grip=M(0x1c1e22,0.7,0.1);
-    const body=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.19,0.5,20),bodyMat);
-    body.rotation.x=Math.PI/2; body.position.z=-0.42; g.add(body);
-    const nozzle=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.14,0.36,20),accent);
-    nozzle.rotation.x=Math.PI/2; nozzle.position.z=-0.13; g.add(nozzle);
-    const tip=new THREE.Mesh(new THREE.TorusGeometry(0.035,0.012,8,16),accent); tip.position.z=0.03; g.add(tip);
-    const handle=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,0.34,14),grip);
-    handle.position.set(0,-0.22,-0.5); handle.rotation.x=0.5; g.add(handle);
-    const trigger=new THREE.Mesh(new THREE.BoxGeometry(0.04,0.12,0.03),accent); trigger.position.set(0,-0.11,-0.4); g.add(trigger);
-    tools.blow=g; }
-  { const g=new THREE.Group();
-    const wood=M(0x7a4e28,0.7,0.05), ferrule=M(0xc9a45c,0.3,0.85);
-    const bris=[M(0xe8d9b0,0.92,0.0),M(0xd8c48c,0.92,0.0),M(0xc9b070,0.92,0.0)];
-    const handle=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.065,0.6,16),wood);
-    handle.rotation.x=Math.PI/2; handle.position.z=-0.5; g.add(handle);
-    const fer=new THREE.Mesh(new THREE.CylinderGeometry(0.075,0.07,0.12,18),ferrule);
-    fer.rotation.x=Math.PI/2; fer.position.z=-0.17; g.add(fer);
-    const pad=new THREE.Mesh(new THREE.CylinderGeometry(0.072,0.072,0.03,18),M(0x8a7040,0.9,0));
-    pad.rotation.x=Math.PI/2; pad.position.z=-0.11; g.add(pad);
-    const rings=[{r:0.0,n:1,splay:0},{r:0.018,n:7,splay:0.05},{r:0.034,n:13,splay:0.10},{r:0.05,n:19,splay:0.16},{r:0.066,n:26,splay:0.24}];
-    for(const ring of rings) for(let i=0;i<ring.n;i++){
-      const a=(i/ring.n)*Math.PI*2+(ring.r*7); const len=0.15+Math.random()*0.04;
-      const b=new THREE.Mesh(new THREE.CylinderGeometry(0.004,0.0028,len,5),bris[(i+Math.floor(ring.r*100))%3]);
-      b.rotation.x=Math.PI/2;
-      const holder=new THREE.Group(); holder.position.set(Math.cos(a)*ring.r,Math.sin(a)*ring.r,-0.03);
-      holder.rotation.z=Math.atan2(Math.sin(a)*ring.r,Math.cos(a)*ring.r); holder.rotateX(ring.splay);
-      b.position.z=-len*0.5+0.02; holder.add(b); g.add(holder);
-    }
-    tools.brush=g; }
-  { const g=new THREE.Group();
-    const stick=M(0xf2ede0,0.6,0.0), cotton=M(0xffffff,0.95,0.0);
-    const rod=new THREE.Mesh(new THREE.CylinderGeometry(0.014,0.014,0.5,10),stick);
-    rod.rotation.x=Math.PI/2; rod.position.z=-0.3; g.add(rod);
-    const tip=new THREE.Mesh(new THREE.SphereGeometry(0.035,14,12),cotton); tip.scale.z=1.5; tip.position.z=-0.02; g.add(tip);
-    const back=new THREE.Mesh(new THREE.SphereGeometry(0.035,14,12),cotton); back.scale.z=1.5; back.position.z=-0.56; g.add(back);
-    tools.swab=g; }
-  return tools;
+  let seed=7; const rnd=()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; };
+  const C=h=>new THREE.Color(h).convertSRGBToLinear();
+  /* 무늬 그림 */
+  const paint=(w,h,f)=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; const x=c.getContext('2d'); f(x,w,h); const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=4; return t; };
+  const grain=(base,dark,light,n)=>{ const t=paint(256,512,(x,w,h)=>{ x.fillStyle=base; x.fillRect(0,0,w,h);
+      for(let i=0;i<n;i++){ const a=rnd()*w, l=h*(.15+rnd()*.8), y=rnd()*h, b=(rnd()-.5)*22; x.strokeStyle=rnd()<.62?dark:light; x.globalAlpha=.05+rnd()*.2; x.lineWidth=.5+rnd()*rnd()*4; for(const o of [-h,0]){ x.beginPath(); x.moveTo(a,y+o); x.bezierCurveTo(a+b,y+o+l*.3,a-b,y+o+l*.7,a+b*.3,y+o+l); x.stroke(); } }
+      x.globalAlpha=.5; x.fillStyle=dark; for(let i=0;i<n*1.2;i++) x.fillRect(rnd()*w,rnd()*h,.8,3+rnd()*9); }); t.encoding=THREE.sRGBEncoding; return t; };
+  const speck=(w,h,lo,hi,sx,sy)=>paint(w,h,(x)=>{ for(let j=0;j<h;j+=sy) for(let i=0;i<w;i+=sx){ const v=lo+(hi-lo)*rnd()|0; x.fillStyle=`rgb(${v},${v},${v})`; x.fillRect(i,j,sx,sy); } });
+  const mat=o=>new THREE.MeshStandardMaterial(o);
+  /* 단면 [z,반지름] → 매끈한 회전체 */
+  const turn=(pts,m,seg,smooth)=>{ let p=pts.map(([z,r])=>new THREE.Vector2(r,z)); if(smooth) p=new THREE.SplineCurve(p).getPoints(smooth).map(v=>new THREE.Vector2(Math.max(0,v.x),v.y));
+    const g=new THREE.LatheGeometry(p,seg||40); g.rotateX(Math.PI/2); g.computeVertexNormals(); const k=new THREE.Mesh(g,m); m.side=THREE.DoubleSide; return k; };
+  const ring=(z,r,t,m)=>{ const o=new THREE.Mesh(new THREE.TorusGeometry(r,t,10,44),m); o.position.z=z; return o; };
+  /* 털: list=[{o 뿌리, d 방향, l 길이, w 굵기, c 안쪽색, e 끝색, b 휨}] 을 한 덩어리로 */
+  const hairs=(list,seg,bend)=>{ const P=[],N=[],K=[],A=[],I=[]; const T=new THREE.Vector3(),U=new THREE.Vector3(),V=new THREE.Vector3(),q=new THREE.Vector3(),c=new THREE.Color();
+    for(const h of list){ const s0=P.length/3, r=rnd(); for(let i=0;i<=seg;i++){ const t=i/seg; T.copy(h.d).addScaledVector(h.b,t*2).normalize(); U.set(T.y,-T.x,.01).normalize(); V.crossVectors(T,U);
+          q.copy(h.o).addScaledVector(h.d,h.l*t).addScaledVector(h.b,h.l*t*t); const w=h.w*(1-Math.pow(t,2.6)*.86); c.copy(h.c).lerp(h.e,Math.pow(t,1.3));
+          for(let k=0;k<3;k++){ const a=k*2.0944+r*6, x=Math.cos(a), y=Math.sin(a), nx=U.x*x+V.x*y, ny=U.y*x+V.y*y, nz=U.z*x+V.z*y; P.push(q.x+nx*w,q.y+ny*w,q.z+nz*w); const L=Math.hypot(h.o.x,h.o.y)||1, m=.55; N.push(nx*(1-m)+h.o.x/L*m,ny*(1-m)+h.o.y/L*m,nz*(1-m)+.12); K.push(c.r,c.g,c.b); A.push(t,r); } 
+          if(i<seg) for(let k=0;k<3;k++){ const a=s0+i*3+k, b=s0+i*3+(k+1)%3; I.push(a,b,a+3,b,b+3,a+3); } } }
+    const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3)); g.setAttribute('color',new THREE.Float32BufferAttribute(K,3)); g.setAttribute('aH',new THREE.Float32BufferAttribute(A,2)); g.setIndex(I);
+    const m=mat({vertexColors:true,roughness:.62,metalness:0,side:THREE.DoubleSide}); if(bend) flex(m); const o=new THREE.Mesh(g,m); o.frustumCulled=false; return o; };
+  /* 털은 뿌리는 잡혀 있고 끝으로 갈수록 크게 휨. 올마다 조금씩 다르게 */
+  const flex=m=>{ m.onBeforeCompile=s=>{ s.uniforms.uBend=uBend; s.vertexShader='attribute vec2 aH; uniform vec3 uBend;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+    { float t=aH.x, k=t*t*(1.35-.35*t); vec2 b=uBend.xy*(.72+.56*aH.y); float bl=length(b); vec2 rd=position.xy; float rl=length(rd)+1e-4;
+      transformed.xy+=b*k+rd/rl*uBend.z*k*(.35+.65*aH.y)*.028; transformed.z-=k*(min(.09,bl*bl*3.2)+uBend.z*.022*(.5+aH.y)); }`); }; };
+  const brass=mat({color:C(0xc89a4a),metalness:1,roughness:.62,roughnessMap:speck(8,256,120,235,8,2)}), brassD=mat({color:C(0x8e6a30),metalness:1,roughness:.5});
+  const vec=(x,y,z)=>new THREE.Vector3(x,y,z), out={};
+  /* 같은 재질의 부품을 한 덩어리로 합침(휴대폰이 가볍게 그리도록) */
+  const pack=g=>{ const by=new Map(); for(const o of [...g.children]){ if(!o.isMesh||o.geometry.attributes.aH) continue; o.updateMatrix(); o.geometry.applyMatrix4(o.matrix); if(!by.has(o.material)) by.set(o.material,[]); by.get(o.material).push(o.geometry); g.remove(o); }
+    for(const [m,L] of by){ const G=new THREE.BufferGeometry(), I=[]; let b=0; for(const k of L){ const q=k.index?k.index.array:[...Array(k.attributes.position.count).keys()]; for(const i of q) I.push(i+b); b+=k.attributes.position.count; }
+      for(const [n,c] of [['position',3],['normal',3],['uv',2]]){ const A=new Float32Array(b*c); let o=0; for(const k of L){ A.set(k.attributes[n].array,o); o+=k.attributes[n].array.length; } G.setAttribute(n,new THREE.BufferAttribute(A,c)); } G.setIndex(I); const o=new THREE.Mesh(G,m); o.frustumCulled=false; g.add(o); } };
+
+  { /* 블로워: 주칠색 고무 벌브 + 황동 밸브 + 긴 노즐 */
+    const g=new THREE.Group(), rub=mat({color:C(0x6f2219),roughness:.56,metalness:0,bumpMap:speck(256,256,96,160,1,1),bumpScale:.0011}), blk=mat({color:C(0x241f1c),roughness:.42,metalness:.1});
+    rub.bumpMap.repeat.set(3,3); bulb=new THREE.Group(); g.add(bulb);
+    const prof=[[-.392,.024],[-.389,.034],[-.380,.046],[-.362,.063],[-.335,.0795],[-.302,.0885],[-.268,.0885],[-.236,.080],[-.208,.066],[-.186,.050],[-.170,.0385],[-.160,.034]];
+    bulb.add(turn(prof,rub,64,80));
+    { const c=new THREE.SplineCurve(prof.map(([z,q])=>new THREE.Vector2(z,q+.0004))).getPoints(48), L=[...c.map(v=>vec(v.y,0,v.x)),...c.reverse().map(v=>vec(-v.y,0,v.x))]; for(const h of [L.slice(0,49),L.slice(49)]) bulb.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(h),70,.0015,7),rub)); }   // 고무를 맞붙인 이음선
+    for(const z of [-.3565,-.3505,-.3445]) bulb.add(ring(z,z===-.3565?.0665:z===-.3505?.0702:.0738,.0013,rub));                    // 손끝이 닿는 돋을무늬
+    for(let i=0;i<4;i++) g.add(ring(-.160+i*.0095,.0325-i*.0016,.0047-i*.0003,rub)); g.add(turn([[-.165,.031],[-.124,.0262],[-.122,.0262]],rub,40));
+    g.add(turn([[-.124,0],[-.124,.0245],[-.122,.0258],[-.112,.0258],[-.110,.0245],[-.108,.0215],[-.1045,.0215],[-.103,.0228],[-.0985,.0228],[-.0965,.021],[-.094,.0165]],brass,44)); for(let i=0;i<22;i++){ const a=i/22*Math.PI*2, k=new THREE.Mesh(new THREE.BoxGeometry(.0016,.0016,.0075),brassD); k.position.set(Math.cos(a)*.0259,Math.sin(a)*.0259,-.117); k.rotation.z=a; g.add(k); }
+    g.add(turn([[-.095,.0158],[-.088,.0148],[-.07,.0118],[-.045,.0088],[-.02,.0068],[-.004,.0058],[-.0008,.0052],[0,.0044],[-.002,.003],[-.02,.0026]],blk,36)); g.add(ring(-.083,.0139,.0012,brass),ring(-.0055,.0059,.0011,brass));
+    bulb.add(turn([[-.388,.027],[-.392,.029],[-.3985,.029],[-.401,.027],[-.402,.021],[-.409,.0195],[-.4125,.0165],[-.4125,.0062],[-.404,.005]],brass,40)); for(let i=0;i<20;i++){ const a=i/20*Math.PI*2, k=new THREE.Mesh(new THREE.BoxGeometry(.0016,.0016,.006),brassD); k.position.set(Math.cos(a)*.0291,Math.sin(a)*.0291,-.3952); k.rotation.z=a; bulb.add(k); }
+    pack(g); pack(bulb); out.blow=g; }
+
+  { /* 세척솔: 깎은 호두나무 자루 + 황동 물림쇠 + 한 올씩 심은 부드러운 털 */
+    const g=new THREE.Group(), wood=mat({map:grain('#653a20','#2c150a','#9c6438',170),roughness:.42,metalness:0}); wood.map.repeat.set(1,1.4);
+    g.add(turn([[-.648,0],[-.648,.007],[-.643,.0125],[-.632,.0155],[-.618,.0145],[-.606,.0115],[-.594,.0118],[-.56,.0152],[-.5,.0202],[-.43,.0236],[-.36,.0238],[-.30,.0208],[-.255,.0176],[-.232,.0172],[-.214,.0205],[-.2,.0262],[-.188,.0285]],wood,44,110));
+    g.add(turn([[-.194,.0287],[-.1935,.0312],[-.187,.0326],[-.18,.0312],[-.178,.0305],[-.15,.0318],[-.122,.0338],[-.1205,.0352],[-.114,.0362],[-.1075,.0352],[-.106,.034],[-.101,.0345],[-.1,.033],[-.106,.031]],brass,52));
+    g.add(ring(-.165,.0312,.0013,brassD),ring(-.158,.0315,.0013,brassD)); for(const a of [.6,3.74]){ const n=new THREE.Mesh(new THREE.SphereGeometry(.0036,12,8),brassD); n.position.set(Math.cos(a)*.0325,Math.sin(a)*.0325,-.139); g.add(n); }
+    { const cord=mat({color:C(0xa3301f),roughness:.85}); for(let i=0;i<4;i++) g.add(ring(-.6095+i*.0042,.0122,.0023,cord));                       // 자루 끝에 감은 붉은 끈
+      const cv=new THREE.CatmullRomCurve3([vec(.012,0,-.604),vec(.026,.004,-.612),vec(.034,.002,-.64),vec(.026,-.004,-.668),vec(.014,-.002,-.655),vec(.012,.002,-.606)]); g.add(new THREE.Mesh(new THREE.TubeGeometry(cv,40,.0021,7),cord)); }
+    const list=[], R=.0315, n=innerWidth<900?620:900; for(let i=0;i<n;i++){ const u=Math.sqrt((i+.5)/n), a=i*2.39996, x=Math.cos(a)*u, y=Math.sin(a)*u, out=.16*u*u+(rnd()-.5)*.05, L=(.158-.030*u*u)*(1+(rnd()-.5)*.09), tone=rnd();
+      list.push({o:vec(x*R,y*R,-.112),d:vec(x*out,y*out,1).normalize(),l:L,w:.00105+rnd()*.0005,c:C(tone<.3?0x6b4526:0x87592f),e:C(tone<.25?0xf3e3c0:tone<.7?0xe3c894:0xd2ae74),b:vec(-x*.17*u+(rnd()-.5)*.05,-y*.17*u+(rnd()-.5)*.05,0)}); }
+    const core=turn([[-.112,.03],[-.08,.031],[-.045,.030],[-.02,.023],[-.004,.010],[0,0]],mat({color:C(0x8a6236),roughness:.9}),28,24); { const q=core.geometry, p=q.attributes.position, A=new Float32Array(p.count*2); for(let i=0;i<p.count;i++){ A[i*2]=Math.max(0,(p.getZ(i)+.112)/.158); A[i*2+1]=.5; } q.setAttribute('aH',new THREE.BufferAttribute(A,2)); flex(core.material); }
+    g.add(core,hairs(list,7,true)); pack(g); out.brush=g; }
+
+  { /* 면봉: 자작나무 막대 + 손으로 감은 솜 + 보송한 잔털 */
+    const g=new THREE.Group(), birch=mat({map:grain('#e0c79c','#a8834f','#f5e6c8',90),roughness:.62,metalness:0}); birch.map.repeat.set(1,1.2);
+    g.add(turn([[-.425,.0062],[-.42,.0072],[-.22,.0074],[-.03,.0072]],birch,24));
+    const cot=mat({color:C(0xf4eee2),roughness:1,metalness:0,bumpMap:paint(256,256,(x,w,h)=>{ x.fillStyle='#777'; x.fillRect(0,0,w,h); for(let i=0;i<420;i++){ const y=rnd()*h, a=rnd()*w, l=30+rnd()*120, v=70+rnd()*150|0; x.strokeStyle=`rgb(${v},${v},${v})`; x.globalAlpha=.5; x.lineWidth=.6+rnd()*2.4; for(const o of [-w,0,w]) for(const p of [-h,0]){ x.beginPath(); x.moveTo(a+o,y+p); x.quadraticCurveTo(a+o+l*.5,y+p+10+rnd()*8,a+o+l,y+p+26); x.stroke(); } } }),bumpScale:.0022});
+    const bud=(z,s,k)=>{ const pts=[[-.080,.0074],[-.074,.0098],[-.062,.0142],[-.045,.0188],[-.027,.0212],[-.011,.0196],[.002,.0140],[.0095,.0066],[.0115,0]]; const o=turn(pts.map(([a,r])=>[a*s,r*s]),cot,40,48), p=o.geometry.attributes.position;
+      for(let i=0;i<p.count;i++){ const x=p.getX(i),y=p.getY(i),zz=p.getZ(i), r=Math.hypot(x,y), a=Math.atan2(y,x), f=1+(r>.008?.035*Math.sin(a*2+zz*210)+.022*Math.sin(a*5-zz*130)+.02*Math.sin(a*3+zz*420):0); p.setXY(i,x*f,y*f); } o.geometry.computeVertexNormals();
+      const L=[]; for(let i=0;i<k;i++){ const t=rnd(), a=rnd()*6.283, zz=(-.068+t*.074)*s, pr=pts.findIndex(q=>q[0]*s>zz), A=pts[Math.max(0,pr-1)], B=pts[Math.max(1,pr)], r=(A[1]+(B[1]-A[1])*((zz/s-A[0])/(B[0]-A[0]||1)))*s, tw=a+1.4, w=.12+rnd()*.4; L.push({o:vec(Math.cos(a)*r*.98,Math.sin(a)*r*.98,zz),d:vec(Math.cos(a)*w+Math.cos(tw)*.9,Math.sin(a)*w+Math.sin(tw)*.9,(rnd()-.3)*.9).normalize(),l:.0028+rnd()*.0046,w:.00013+rnd()*.00012,c:C(0xf2ece0),e:C(0xffffff),b:vec(-Math.cos(a)*.35,-Math.sin(a)*.35,(rnd()-.5)*.5)}); }
+      const q=new THREE.Group(); q.add(o,hairs(L,4,false)); q.position.z=z; return q; };
+    const a=bud(0,1,innerWidth<900?420:700), b=bud(-.438,.82,260); b.rotation.x=Math.PI; g.add(a,b); pack(g); out.swab=g; }
+  return out;
 }
-/* Blender 제작 정교 도구(tools.glb?v=f1d9769) 로드 — 실패 시 절차적 도구로 폴백 */
-const TOOLMODELS={};
-let brushBristle=null, brushBristleRest=null, scrubPulse=0;
-const TOOLBASE={blow:0.62,brush:0.6,swab:0.7};
-function addToolModel(key,obj3d){
-  const inner=new THREE.Group(); inner.add(obj3d); inner.scale.setScalar(TOOLBASE[key]||1);
-  const outer=new THREE.Group(); outer.add(inner); outer.visible=false;
-  toolCursor.add(outer); TOOLMODELS[key]=outer;
+{ const T=buildTools(); for(const k in T){ const o=new THREE.Group(); o.add(T[k]); o.visible=false; toolCursor.add(o); TOOLMODELS[k]=o; } }
+/* 도구 움직임: 손은 천천히 쓸고, 털끝은 표면에 남아 손보다 늦게 따라옴(용수철) */
+const _tv=new THREE.Vector3(), _tq=new THREE.Quaternion();
+function animateTool(dt){
+  const m=TOOLMODELS[tool], t=FX.uTime.value, k=scrubPulse, d=Math.max(.008,Math.min(.05,dt));
+  if(!m||!toolCursor.visible||!brush){ bendV.set(0,0); uBend.value.multiplyScalar(Math.exp(-d*9)); toolPrev.copy(toolCursor.position); return; }
+  m.position.set(0,0,0); m.rotation.set(0,0,0); const s=m.scale.x||1;
+  if(tool==='brush'){
+    const sw=Math.sin(t*13)*.036*k, sy=Math.cos(t*6.5)*.012*k; m.position.set(sw*s,sy*s,-.012*s); m.rotation.y=sw*2.2; m.rotation.x=-sy*2;
+    _tv.copy(toolCursor.position).sub(toolPrev).divideScalar(s*d).applyQuaternion(_tq.copy(toolCursor.quaternion).invert());
+    bendG.set(-_tv.x*.05-sw*1.5,-_tv.y*.05-sy*1.5); const L=bendG.length(); if(L>0.08) bendG.multiplyScalar(.08/L);
+    const n=3, h=d/n, b=uBend.value; for(let i=0;i<n;i++){ bendV.x+=((bendG.x-b.x)*420-bendV.x*24)*h; bendV.y+=((bendG.y-b.y)*420-bendV.y*24)*h; b.x+=bendV.x*h; b.y+=bendV.y*h; } b.z+=((.45+.55*k)-b.z)*Math.min(1,d*12);
+  } else if(tool==='swab'){ m.rotation.z=t*4*(k>.05?1:.2); m.position.set(Math.sin(t*17)*.009*k*s,Math.cos(t*17)*.009*k*s,0); }
+  else { const q=Math.max(0,Math.sin(t*19.5))*k; bulb.scale.set(1+.05*q,1-.24*q,1-.03*q); m.position.z=-.012*q*s; }       // 벌브만 쑥 눌림
+  toolPrev.copy(toolCursor.position);
 }
-new THREE.GLTFLoader().load('tools.glb?v=f1d9769',(gl)=>{
-  const root=gl.scene||gl.scenes[0];
-  ['blow','swab'].forEach(k=>{
-    const node=root.getObjectByName(k);
-    if(node){ if(node.parent)node.parent.remove(node); addToolModel(k,node); }
-  });
-  // 세척솔: 손잡이 + 강모(별도 노드)를 한 inner 그룹에, 강모는 애니메이션용 참조
-  const bh=root.getObjectByName('brush'), bb=root.getObjectByName('brush_bristle');
-  if(bh){
-    const inner=new THREE.Group();
-    if(bh.parent)bh.parent.remove(bh); inner.add(bh);
-    if(bb){ if(bb.parent)bb.parent.remove(bb); inner.add(bb);
-      brushBristle=bb; brushBristleRest={rx:bb.rotation.x,ry:bb.rotation.y,sx:bb.scale.x,sy:bb.scale.y,sz:bb.scale.z}; }
-    inner.scale.setScalar(TOOLBASE.brush||1);
-    const outer=new THREE.Group(); outer.add(inner); outer.visible=false;
-    toolCursor.add(outer); TOOLMODELS.brush=outer;
-  }
-},undefined,(e)=>{
-  console.log('TOOLS glb FAILED, fallback', e&&e.message);
-  const proc=buildTools();
-  for(const k in proc){ proc[k].visible=false; toolCursor.add(proc[k]); TOOLMODELS[k]=proc[k]; }
-});
 
 /* =========================================================
    유물 불러오기
@@ -1627,9 +1643,7 @@ function animate(){
   FX.uSplit.value=cmpOn?cmpX*renderer.getPixelRatio():-1;
   active.flush();
   scrubPulse=Math.max(0,scrubPulse-dt*3.5);
-  if(toolCursor.visible&&brush){ const t=FX.uTime.value, k=scrubPulse, m=TOOLMODELS[tool]; if(m){ m.position.set(0,0,0); if(tool==='brush'){ m.position.x=Math.sin(t*26)*.022*k; } else if(tool==='swab'){ m.rotation.z=t*5; m.position.x=Math.sin(t*19)*.010*k; m.position.y=Math.cos(t*19)*.010*k; } else m.scale.y=m.scale.x*(1-.10*k*(.5+.5*Math.sin(t*15))); } }
-  if(brushBristle&&brushBristleRest){ const on=tool==='brush'?scrubPulse:0, tt=FX.uTime.value*35, r=brushBristleRest, b=brushBristle;
-    b.rotation.x=r.rx+Math.sin(tt)*.28*on; b.rotation.y=r.ry+Math.cos(tt*1.35)*.2*on; b.scale.set(r.sx*(1+.1*on),r.sy*(1+.1*on),r.sz*(1-.16*on)); }
+  animateTool(dt);
   dustP.tick(dt); Post.render(); Q.tick(raw); if(!_shown){ _shown=true; stage.classList.add('on'); }
 }
 animate();
