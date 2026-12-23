@@ -21,7 +21,7 @@ function loadGray(url, cb){
    → 붓이 'UV 위의 원'이 아니라 '공간 속의 구'로 닦음: 이음새를 넘어 자연스럽게 이어지고,
      UV가 늘어난 곳도 같은 굵기로 닦이며, 얇은 판의 반대편은 법선으로 걸러낸다. */
 function buildPosMap(mesh,ws){
-  const geo=mesh.geometry, pos=geo.attributes.position, uv=geo.attributes.uv, nor=geo.attributes.normal, idx=geo.index;
+  const geo=mesh.geometry, pos=geo.attributes.position, uv=geo.attributes.uv2||geo.attributes.uv, nor=geo.attributes.normal, idx=geo.index;
   if(!uv) return null;
   const N=AMT_S, n=N*N, px=new Float32Array(n),py=new Float32Array(n),pz=new Float32Array(n),val=new Uint8Array(n);
   const nx=new Int8Array(n),ny=new Int8Array(n),nz=new Int8Array(n);
@@ -39,7 +39,8 @@ function buildPosMap(mesh,ws){
       const fx=x+0.5,fy=y+0.5;
       const wa=((v1-v2)*(fx-u2)+(u2-u1)*(fy-v2))/den, wb=((v2-v0)*(fx-u2)+(u0-u2)*(fy-v2))/den, wc=1-wa-wb;
       if(wa<-0.002||wb<-0.002||wc<-0.002) continue;
-      const i=y*N+x; px[i]=wa*ax+wb*bx+wc*cx; py[i]=wa*ay+wb*by+wc*cy; pz[i]=wa*az+wb*bz+wc*cz; nx[i]=mx; ny[i]=my; nz[i]=mz; val[i]=1;
+      const i=y*N+x; px[i]=wa*ax+wb*bx+wc*cx; py[i]=wa*ay+wb*by+wc*cy; pz[i]=wa*az+wb*bz+wc*cz; 
+      if(val[i]===1&&nx[i]*mx+ny[i]*my+nz[i]*mz<0){ nx[i]=ny[i]=nz[i]=0; } else { nx[i]=mx; ny[i]=my; nz[i]=mz; } val[i]=1;   // 앞뒤가 한 칸을 같이 쓰는 작은 장식은 어느 쪽에서 닦아도 닦임
     }
   }
   // 섬 경계 바깥 4px도 이웃 텍셀의 위치를 물려받아(=2) 함께 오염되고 함께 닦임 → 이음새 선·잔여 얼룩 방지
@@ -136,13 +137,14 @@ function applyMaterial(mesh,target,assets,pal,ws){
   const mat=new THREE.MeshStandardMaterial({map:C,normalMap:N,metalnessMap:M,roughnessMap:R,metalness:1,roughness:1,envMapIntensity:1,side:THREE.DoubleSide});
   if(assets.nY) mat.normalScale.set(1,assets.nY);          // 노멀맵 규약이 반대인 유물(요철이 뒤집혀 보임) 보정
   target.extraTex=[O];
+  if(!mesh.geometry.attributes.uv2) mesh.geometry.setAttribute('uv2',mesh.geometry.attributes.uv);   // 오염 전용 좌표(없으면 색 좌표를 같이 씀)
   mat.onBeforeCompile=(sh)=>{
     Object.assign(sh.uniforms,FX,{uAmt:{value:target.amtTex},uOcc:{value:O},uWS:{value:ws},
       uCa:{value:new THREE.Vector3(...pal.a)},uCb:{value:new THREE.Vector3(...pal.b)},uCd:{value:new THREE.Vector3(...pal.dust)}});
     target.uniforms=sh.uniforms;
-    sh.vertexShader='uniform float uWS; varying vec3 vOP; varying vec3 vON; varying vec3 vWP;\n'+sh.vertexShader
-      .replace('#include <begin_vertex>','#include <begin_vertex>\n vOP=position*uWS; vON=normal; vWP=(modelMatrix*vec4(position,1.)).xyz;');
-    sh.fragmentShader=`uniform sampler2D uAmt,uOcc,uGrimeN; uniform vec3 uCa,uCb,uCd,uRimDir; uniform vec4 uBrushP; uniform vec2 uEnvYaw;
+    sh.vertexShader='attribute vec2 uv2; varying vec2 vDv; uniform float uWS; varying vec3 vOP; varying vec3 vON; varying vec3 vWP;\n'+sh.vertexShader
+      .replace('#include <begin_vertex>','#include <begin_vertex>\n vDv=uv2; vOP=position*uWS; vON=normal; vWP=(modelMatrix*vec4(position,1.)).xyz;');
+    sh.fragmentShader=`varying vec2 vDv; uniform sampler2D uAmt,uOcc,uGrimeN; uniform vec3 uCa,uCb,uCd,uRimDir; uniform vec4 uBrushP; uniform vec2 uEnvYaw;
       uniform float uHeat,uSplit,uSweep,uTime,uWS; varying vec3 vOP; varying vec3 vON; varying vec3 vWP;
       vec4 tri(vec3 p,vec3 w){ return texture2D(uGrimeN,p.zy)*w.x+texture2D(uGrimeN,p.xz)*w.y+texture2D(uGrimeN,p.xy)*w.z; }\n`
      +sh.fragmentShader
@@ -150,12 +152,12 @@ function applyMaterial(mesh,target,assets,pal,ws){
         .replace('vec3 worldNormal = inverseTransformDirection( geometry.normal, viewMatrix );','vec3 worldNormal = inverseTransformDirection( geometry.normal, viewMatrix ); worldNormal.xz=mat2(uEnvYaw.y,uEnvYaw.x,-uEnvYaw.x,uEnvYaw.y)*worldNormal.xz;')
         .replace('reflectVec = inverseTransformDirection( reflectVec, viewMatrix );','reflectVec = inverseTransformDirection( reflectVec, viewMatrix ); reflectVec.xz=mat2(uEnvYaw.y,uEnvYaw.x,-uEnvYaw.x,uEnvYaw.y)*reflectVec.xz;'))
       .replace('#include <map_fragment>',`#include <map_fragment>
-        float amtG=texture2D(uAmt,vUv).r;
+        float amtG=texture2D(uAmt,vDv).r;
         vec3 tw=pow(abs(normalize(vON)),vec3(4.)); tw/=(tw.x+tw.y+tw.z);
         vec4 g1=tri(vOP*.62,tw), g2=tri(vOP*2.3+.37,tw);
         float hG=clamp(g1.r*.5+g2.r*.6-.05,0.,1.);
         if(uSplit>=0.){ float e=(gl_FragCoord.x-uSplit)+(hG-.5)*46.; amtG=mix(.97,0.,smoothstep(-9.,9.,e)); }   // 복원 전|후 비교
-        vec2 ouv=vec2(clamp(vUv.x,.002,.998)*.5,vUv.y);
+        vec2 ouv=vec2(clamp(vDv.x,.002,.998)*.5,vDv.y);
         float aoT=texture2D(uOcc,ouv).r, cvT=texture2D(uOcc,ouv+vec2(.5,0.)).r*2.-1.;
         float hollow=clamp(max(1.-aoT*1.25,-cvT*.8),0.,1.), edge=clamp(cvT,0.,1.);
         // 두 겹: 찌든 때(crust)는 두께가 있어 울퉁불퉁 떨어지고, 그 위에 겉먼지(dust)가 앉는다
