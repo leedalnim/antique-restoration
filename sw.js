@@ -1,8 +1,8 @@
 /* 화면(index.html)은 늘 새로 받고, 유물·그림은 한 번 받으면 기기에 보관해 다음부터 바로 연다.
    그림 주소 끝의 ?v= 는 파일 내용에서 만든 표식이라, 파일이 바뀌면 주소도 바뀌어 옛것이 보일 일이 없다. */
-const SHELL_CACHE = 'ar-shell-v5', ASSETS = 'ar-assets-v1';
+const SHELL_CACHE = 'ar-shell-v6', ASSETS = 'ar-assets-v1';
 const SHELL = ['./', './index.html', './manifest.webmanifest',
-  './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
+  './icons/icon-192.png?v=9abb8bb', './icons/icon-512.png?v=9abb8bb', './icons/apple-touch-icon.png?v=9abb8bb'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(SHELL_CACHE).then(c => c.addAll(SHELL).catch(() => {})));
