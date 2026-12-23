@@ -192,7 +192,7 @@ canvas{display:block;cursor:grab}
 .p .im{display:block;width:100%;aspect-ratio:170/196;object-fit:cover;background:#17120d;box-shadow:0 7px 14px rgba(60,40,15,.28);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .p:not(.lk):hover .im{transform:translateY(-4px)}
 .p .n{display:block;font-size:16px;margin-top:10px;overflow:hidden;text-overflow:ellipsis}
-.p.lk{cursor:default}.p.lk .im{background:none;box-shadow:none}.p.lk .n{color:#9a896e}
+.p.lk{cursor:default}.p.lk .im{background:none;box-shadow:none}.p.lk .n{color:#7d6b52}.p.lk .n svg{width:1em;height:1em;margin-right:5px;vertical-align:-.1em}
 .p .seal{position:absolute;right:-12px;top:calc(100% - 88px);width:58px;height:58px;transform:rotate(-7deg);background-image:url(ui/seal_bw.webp?v=7e7f2cf)}
 .p.on:before{content:"";position:absolute;inset:-7px -7px 23px;border:2px solid var(--r);pointer-events:none;z-index:1}
 .p.busy .n{color:var(--r)}
@@ -1186,7 +1186,8 @@ function setActive(id,t){
    진행 저장 / 이어하기 (localStorage)
 ========================================================= */
 const restored={}, unlocked={bapga:true}; let curArtifact='bapga';
-function unlockNext(id){ const ps=ARTIFACTS.filter(a=>a.playable).map(a=>a.id), i=ps.indexOf(id); if(i>=0&&i+1<ps.length) unlocked[ps[i+1]]=true; }
+function unlockNext(id){ const ps=ARTIFACTS.filter(a=>a.playable).map(a=>a.id), i=ps.indexOf(id); if(i>=0&&i+1<ps.length) unlocked[ps[i+1]]=true;
+  for(let k=1;k<ps.length-1;k++) if(unlocked[ps[k-1]]&&unlocked[ps[k+1]]) unlocked[ps[k]]=true; }   // 순서가 바뀌기 전 기록 때문에 앞뒤만 열리고 혼자 잠긴 유물은 함께 엶
 const SAVE_KEY='arGame_v1';
 let _resetting=false;
 function saveProgress(){ if(_resetting)return; try{ localStorage.setItem(SAVE_KEY, JSON.stringify({restored,unlocked,cur:curArtifact})); }catch(e){} }
@@ -1315,7 +1316,7 @@ function buildHub(){
   for(const a of ps){
     const un=unlocked[a.id], done=restored[a.id], c=document.createElement('button');
     c.className='p'+(un?'':' lk')+(a.id===nx?' on':''); c.dataset.id=a.id;
-    c.innerHTML='<img class="im" loading="lazy" alt="" src="thumbs/'+a.id+'_'+(done?'c':un?'d':'g')+'.webp?v=1145936"><span class="n">'+a.sn+'</span>'+(done?'<span class="seal"></span>':'');
+    c.innerHTML='<img class="im" loading="lazy" alt="" src="thumbs/'+a.id+'_'+(done?'c':un?'d':'g')+'.webp?v=1666f94"><span class="n">'+(un?'':'<svg class="i" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/></svg>')+a.sn+'</span>'+(done?'<span class="seal"></span>':'');
     c.setAttribute('aria-label',a.sn+(done?', 복원 완료':un?', 복원 대기':', 잠김'));
     c.onclick=()=>{ if(un) startGame(a.id,c); else toast('앞의 유물을 먼저 복원해 주세요'); };
     g.appendChild(c);
@@ -1326,7 +1327,7 @@ function buildCodex(){
   $('#codexSrc').textContent=done.length?'출처 · '+SRC:'';
   if(!done.length){ g.innerHTML='<p class="none">아직 복원한 유물이 없습니다.<br>유물을 되살리면 이곳에 기록됩니다.</p>'; return; }
   for(const a of done){ const r=document.createElement('div');
-    r.innerHTML='<img loading="lazy" alt="" src="thumbs/'+a.id+'_c.webp?v=1145936"><div><h3>'+a.name+'</h3><p class="mt">'+(a.desig==='국보'?'국보 · ':'')+a.era+' · '+a.material+'</p><p>'+a.blurb+'</p>'+(a.note?'<p class="nt">'+a.note+'</p>':'')+'</div>'; g.appendChild(r); }
+    r.innerHTML='<img loading="lazy" alt="" src="thumbs/'+a.id+'_c.webp?v=1666f94"><div><h3>'+a.name+'</h3><p class="mt">'+(a.desig==='국보'?'국보 · ':'')+a.era+' · '+a.material+'</p><p>'+a.blurb+'</p>'+(a.note?'<p class="nt">'+a.note+'</p>':'')+'</div>'; g.appendChild(r); }
 }
 let _starting=0;
 function startGame(id,card,fresh){
