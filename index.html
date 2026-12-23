@@ -462,7 +462,7 @@ function layout(){
   const p=$('.panel.show'); let r=0,b=0;
   if(p){ if(pc) r=p.offsetWidth*(p.currentCSSZoom?1:1)*z; else b=p.offsetHeight; }
   if(pc&&p&&p.id!=='intro') b=52;                              // 아래쪽 글자 메뉴 자리
-  viewOff.r=r; viewOff.b=b; viewOff.tx=r/2; viewOff.ty=b/2;
+  viewOff.r=r; viewOff.b=b; viewOff.tx=pc?r/2:p&&active&&active.stand?(p.id==='finish'?30:18):0; viewOff.ty=b/2;      // 휴대폰: 넓은 금관이 오른쪽 제목과 겹치지 않게
   document.documentElement.style.setProperty('--cx',(r/2)+'px'); document.documentElement.style.setProperty('--cy',(pc?0:b)+'px');
 }
 /* 유물 크기와 화면 비율로 기본 거리를 계산 → 세로로 긴 휴대폰에서도 넓은 유물이 잘리지 않음 */
