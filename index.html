@@ -1515,14 +1515,17 @@ const dustP=(function(){ const n=_MOBILE?160:320, p=new Float32Array(n*3).fill(-
 
 /* ---------- 도구 자세(표면 겨눔) ---------- */
 function hideTool(){ toolCursor.visible=cursorRing.visible=false; }
-const _z=new THREE.Vector3(0,0,1), _aim=new THREE.Vector3(), _nW=new THREE.Vector3(), _q=new THREE.Quaternion();
+const _tR=new THREE.Vector3(), _z=new THREE.Vector3(0,0,1), _aim=new THREE.Vector3(), _nW=new THREE.Vector3(), _q=new THREE.Quaternion();
 function poseTool(h,snap){
   const wr=TOOLS[tool].wr; _nW.copy(h.n);
   cursorRing.visible=true; cursorRing.position.copy(h.point).addScaledVector(_nW,.012); cursorRing.quaternion.setFromUnitVectors(_z,_nW); cursorRing.scale.setScalar(wr);
   for(const k in TOOLMODELS) TOOLMODELS[k].visible=(k===tool);
   const m=TOOLMODELS[tool]; if(!m){ toolCursor.visible=false; return; }
-  _aim.copy(camera.position).sub(h.point).normalize().multiplyScalar(.55).addScaledVector(_nW,.6); _aim.x+=Math.cos(camTheta)*.35; _aim.z-=Math.sin(camTheta)*.35; _aim.normalize().negate();
-  _q.setFromUnitVectors(_z,_aim); if(!toolCursor.visible||snap){ toolCursor.quaternion.copy(_q); } else toolCursor.quaternion.slerp(_q,.35);
+  /* 손에 쥔 것처럼 비스듬히: 늘 털끝이 보이게 화면 오른쪽으로 눕히되(휴대폰은 손가락에 덜 가리게 위로), 표면을 파고들면 그만큼 세움 */
+  const E=camera.matrixWorld.elements, up=document.body.classList.contains('L-mo')?.5:-.38;
+  _aim.set(E[8],E[9],E[10]).multiplyScalar(.42); _tR.set(E[0],E[1],E[2]); _aim.addScaledVector(_tR,.74); _tR.set(E[4],E[5],E[6]); _aim.addScaledVector(_tR,up).addScaledVector(_nW,.22).normalize();
+  const nd=_aim.dot(_nW); if(nd<.34) _aim.addScaledVector(_nW,.34-nd); _aim.normalize().negate();
+  _q.setFromUnitVectors(_z,_aim); if(!toolCursor.visible||snap){ toolCursor.quaternion.copy(_q); } else toolCursor.quaternion.slerp(_q,.16);
   toolCursor.visible=true; toolCursor.position.copy(h.point); if(tool==='blow') toolCursor.position.addScaledVector(_aim,-.13);
   m.scale.setScalar(THREE.MathUtils.clamp(camR*.3,.45,1.5));
 }
