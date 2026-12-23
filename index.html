@@ -350,7 +350,7 @@ const Snd=(function(){
     for(let k=0;k<2;k++){ const d=ir.getChannelData(k); let lp=0; for(let i=0;i<n;i++){ lp+=.35*((Math.random()*2-1)-lp); d[i]=lp*Math.exp(-7*i/n); } } c.buffer=ir; w.gain.value=.35; fxBus.connect(c); c.connect(w); w.connect(a.destination); return fxBus; }
   /* 닦는 결: 솔은 수많은 털끝이 톡톡 걸리는 소리, 면봉은 부드럽게 쓸리는 소리 */
   function texture(tool){ if(TEX[tool]) return TEX[tool]; const a=ctx(), sr=a.sampleRate, n=(sr*1.9)|0, b=a.createBuffer(1,n,sr), d=b.getChannelData(0);
-    if(tool==='brush'){ for(let k=0;k<620;k++){ const at=Math.random()*n|0, len=sr*(.0012+Math.random()*.005), v=Math.pow(Math.random(),2.2); let lp=0; for(let i=0;i<len*4;i++){ lp+=.6*((Math.random()*2-1)-lp); d[(at+i)%n]+=lp*v*Math.exp(-i/len); } } }
+    if(tool==='brush'){ for(let k=0;k<620;k++){ const at=Math.random()*n|0, len=sr*(.004+Math.random()*.009), v=Math.pow(Math.random(),1.7); let lp=0,l2=0; for(let i=0;i<len*4;i++){ lp+=.42*((Math.random()*2-1)-lp); l2+=.5*(lp-l2); d[(at+i)%n]+=l2*v*Math.min(1,i/(len*.35))*Math.exp(-i/len); } } }
     else { let lp=0,l2=0; for(let i=0;i<n;i++){ lp+=.22*((Math.random()*2-1)-lp); l2+=.3*(lp-l2); const t=i/n*2*Math.PI; d[i]=l2*(1.1+.45*Math.sin(t*23+2*Math.sin(t*3))+.3*Math.sin(t*41+Math.sin(t*5))); } }
     let m=0; for(let i=0;i<n;i++) m=Math.max(m,Math.abs(d[i])); for(let i=0;i<n;i++) d[i]/=m; return TEX[tool]=b; }
   function burst(t,dur,type,f0,f1,q,v,atk){ const a=ctx(), n=a.createBufferSource(), f=a.createBiquadFilter(), g=a.createGain(); n.buffer=noiseBuf; n.loop=true; f.type=type; f.Q.value=q; f.frequency.setValueAtTime(f0,t); f.frequency.exponentialRampToValueAtTime(f1,t+dur); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+(atk||.004)); g.gain.exponentialRampToValueAtTime(.0001,t+dur); n.connect(f); f.connect(g); g.connect(fx()); n.start(t,Math.random()); n.stop(t+dur+.02); }
@@ -364,11 +364,11 @@ const Snd=(function(){
       burst(now,.26,'bandpass',650,1500,.55,v,.035); burst(now+.01,.2,'highpass',3200,5200,.4,v*.3,.05); tone(now,150,105,.09,.035); return; }
     if(!cleanNode||cleanNode.tool!==tool){ stopClean(); const src=a.createBufferSource(), f=a.createBiquadFilter(), hi=a.createBiquadFilter(), g=a.createGain(); src.buffer=texture(tool); src.loop=true; f.type='bandpass'; f.Q.value=tool==='brush'?.6:.8; f.frequency.value=1600; hi.type='highshelf'; hi.frequency.value=3800; g.gain.value=0; src.connect(f); f.connect(hi); hi.connect(g); g.connect(fx()); src.start(now,Math.random()*1.5); cleanNode={src,f,hi,g,tool,lv:0}; }
     const n=cleanNode, br=tool==='brush'; n.lv+=(Math.max(go,pow*.3)-n.lv)*.34;                                           // 멈추면 조용, 빨리 문지르면 크게
-    n.g.gain.setTargetAtTime((br?.78:.25)*(.04+n.lv*.96),now,.035); n.src.playbackRate.setTargetAtTime(.8+n.lv*.45+(br?hard*.12:0),now,.05);
-    n.f.frequency.setTargetAtTime(br?(1500+hard*1100+(1-pow)*700)*(1-rough*.25):900+hard*500+n.lv*300,now,.06); n.hi.gain.setTargetAtTime(-7+hard*7-rough*3,now,.1);
+    n.g.gain.setTargetAtTime((br?.42:.25)*(.04+n.lv*.96),now,.035); n.src.playbackRate.setTargetAtTime(.8+n.lv*.45+(br?hard*.12:0),now,.05);
+    n.f.frequency.setTargetAtTime(br?(1080+hard*380+(1-pow)*150)*(1-rough*.2):900+hard*500+n.lv*300,now,.06); n.hi.gain.setTargetAtTime(-11+hard*3-rough*2,now,.1);
     if(now>tickT&&n.lv>.15){ tickT=now+.035+Math.random()*(pow>.12?.07:.35);
-      if(pow>.12) burst(now,.012+Math.random()*.02,'bandpass',(900+Math.random()*1700)*(1-rough*.3),700,2.2,.05+Math.random()*.1*pow,.001);            // 때가 부스러지는 소리
-      else if(hard>.35&&br&&Math.random()<.5){ const f=[2093,2637,3136,3951][Math.random()*4|0]*(1+Math.random()*.02); tone(now,f,f,.35,.006*hard); }   // 말끔해진 금속은 은은하게 울림
+      if(pow>.12) burst(now,.012+Math.random()*.02,'bandpass',(520+Math.random()*700)*(1-rough*.25),420,1.6,.05+Math.random()*.09*pow,.003);            // 때가 부스러지는 소리
+      else if(hard>.35&&br&&Math.random()<.5){ const f=[1046,1318,1568,2093][Math.random()*4|0]*(1+Math.random()*.02); tone(now,f,f,.4,.005*hard); }   // 말끔해진 금속은 은은하게 울림
       else if(!br&&hard>.35&&Math.random()<.3) tone(now,620+Math.random()*160,900+Math.random()*200,.07,.011); }                                        // 뽀득
   }
   function stopClean(){ if(!cleanNode)return; const a=ac, n=cleanNode; cleanNode=null; try{ n.g.gain.setTargetAtTime(0,a.currentTime,.05); setTimeout(()=>{try{n.src.stop();n.g.disconnect();}catch(e){}},400); }catch(e){} }
