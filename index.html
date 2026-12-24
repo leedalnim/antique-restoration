@@ -201,17 +201,18 @@ canvas{display:block;cursor:grab}
 .L-mo .page .go{right:12px;bottom:calc(20px + var(--sb));font-size:15px;gap:3px}
 .L-mo .gr{margin:calc(20px + var(--pt)) 88px calc(30px + var(--sb)) 18px;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:20px 16px}
 .L-mo .p .n{font-size:15px}
-.cx{display:grid}
-.L-pc .cx{margin:58px 250px 40px 64px;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:34px 40px;max-width:1500px}
-.L-mo .cx{margin:calc(20px + var(--pt)) 88px calc(40px + var(--sb)) 18px;gap:26px}
-.cx>div{display:flex;gap:18px;align-items:flex-start}
-.cx img{width:112px;aspect-ratio:170/196;object-fit:cover;flex:none;box-shadow:0 6px 12px rgba(60,40,15,.26)}
-.cx h3{font-weight:400;font-size:20px;line-height:1.35}
-.cx p{font-size:15px;line-height:1.75;color:#4b3e2c;margin-top:8px}
-.cx .mt{color:var(--s);font-size:14px;margin-top:4px}.cx .nt{color:#8b7759;font-size:13.5px}
-.L-mo .cx>div{display:block}.L-mo .cx img{width:100%;aspect-ratio:1.12;object-position:50% 24%;margin-bottom:12px}
-.src{margin:0 250px 48px 64px;font-size:13px;color:#7d6b52;line-height:1.7}.L-mo .src{margin:0 88px calc(40px + var(--sb)) 18px}
-.none{font-size:17px;color:var(--s);line-height:1.9}
+.cx h3{font-weight:400;font-size:17px;color:#4b3e2c;margin-bottom:9px}
+.cg{display:grid;gap:9px}.cg+h3{margin-top:20px}
+.cg button{display:block;position:relative}.cg img{display:block;width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 40%;box-shadow:0 4px 9px rgba(60,40,15,.26);background:#17120d}.cg .no img{opacity:.42;box-shadow:none;background:none}
+.L-mo .cx{margin:calc(20px + var(--pt)) 88px calc(24px + var(--sb)) 18px}.L-mo .cg{grid-template-columns:repeat(4,1fr)}
+.L-pc .cx{margin:52px 250px 40px 64px;max-width:900px}.L-pc .cg{grid-template-columns:repeat(8,1fr);gap:14px}.L-pc .cg+h3{margin-top:26px}
+.cd h3{font-weight:400;font-size:24px;line-height:1.35}.cd p{font-size:15.5px;line-height:1.8;color:#4b3e2c;margin-top:12px}.cd .mt{color:var(--s);font-size:14.5px;margin-top:5px}.cd .nt{color:#7d6b52;font-size:13.5px;line-height:1.7}
+.cd img{display:block;object-fit:cover;box-shadow:0 7px 16px rgba(60,40,15,.3)}
+.L-mo .cd{margin:calc(20px + var(--pt)) 88px calc(84px + var(--sb)) 18px}.L-mo .cd img{width:100%;aspect-ratio:.92;max-height:42vh;object-position:50% 40%;margin-bottom:18px}
+.L-pc .cd{margin:58px 270px 100px 64px;display:grid;grid-template-columns:minmax(260px,430px) minmax(260px,430px);gap:48px;align-items:center}.L-pc .cd img{width:100%;aspect-ratio:170/196}.L-pc .cd h3{font-size:30px}
+#cxNav{position:absolute;display:none;align-items:center;font-size:16px}#codex.in #cxNav{display:flex}#cxNav button{display:flex;gap:7px;align-items:center;padding:12px 4px}#cxNav button:disabled{opacity:.28;cursor:default}#cxNum{color:var(--s);font-size:14px}
+.L-mo #cxNav{left:0;right:88px;bottom:0;padding:6px 14px calc(12px + var(--sb));justify-content:space-between}.L-mo #cxNav:before{content:"";position:absolute;inset:-14px 0 0;z-index:-1;background:#eadfc6 var(--hj);background-size:640px;-webkit-mask:linear-gradient(transparent,#000 34%);mask:linear-gradient(transparent,#000 34%)}.L-mo #cxNav{z-index:0}
+.L-pc #cxNav{left:64px;bottom:34px;gap:30px}
 
 /* 상태바가 있는 화면: 어두운 상태바 바로 아래에서 찢긴 한지가 시작 */
 .app .L-mo .page{background:#080605}
@@ -219,7 +220,7 @@ canvas{display:block;cursor:grab}
 .app .L-mo .page:before{content:"";position:absolute;left:0;right:0;bottom:0;top:19px;background:#eadfc6 var(--hj);background-size:640px;background-position:0 -19px}
 .app .L-mo .page:after{top:0}
 .app .L-mo .page .scroll{top:19px}
-.app .L-mo .gr,.app .L-mo .cx{margin-top:14px}
+.app .L-mo .gr,.app .L-mo .cx,.app .L-mo .cd{margin-top:14px}
 
 /* 도움말 */
 #helpWrap{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(8,5,3,.55);opacity:0;pointer-events:none;transition:opacity .25s}
@@ -344,9 +345,10 @@ __lay(); addEventListener('resize',__lay);
   <button class="go" id="toCodex">도감<svg class="i" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button>
 </div>
 <div id="codex" class="page">
-  <div class="scroll"><div class="cx" id="codexGrid"></div><p class="src" id="codexSrc"></p></div>
+  <div class="scroll"><div class="cx" id="codexGrid"></div></div>
   <h2 class="v ttl" style="font-weight:400">도감</h2><div class="seal mk"></div>
-  <button class="go" id="codexBack"><svg class="i" viewBox="0 0 24 24"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>수장고</button>
+  <div id="cxNav"><button id="cxPrev"><svg class="i" viewBox="0 0 24 24"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>이전</button><span id="cxNum"></span><button id="cxNext">다음<svg class="i" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button></div>
+  <button class="go" id="cxBack"><svg class="i" viewBox="0 0 24 24"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>수장고</button>
 </div>
 
 <div id="helpWrap"><div id="helpPanel" role="dialog" aria-label="도움말">
@@ -1558,13 +1560,21 @@ function buildHub(){
     b.setAttribute('aria-label',r[0]+', '+as.length+'점 중 '+dn.length+'점 복원'); b.onclick=()=>{ Snd.page(); hubRoom=i; buildHub(); }; g.appendChild(b); });
 }
 $('#roomBack').onclick=()=>{ Snd.page(); hubRoom=null; buildHub(); };
+/* 도감: 방별 작은 그림판(한 화면) → 누르면 한 점씩 펼쳐 보고 옆으로 넘김 */
+let cxId=null; const MINE=['earring','sword','pagoda','star','die'];         // 사진·기록을 보고 직접 만든 유물(국가유산청 3D가 아님)
+const cxList=()=>ROOMS.flatMap((r,i)=>roomOf(i)).filter(a=>restored[a.id]);
 function buildCodex(){
-  const g=$('#codexGrid'), done=ARTIFACTS.filter(a=>a.playable&&restored[a.id]); g.innerHTML='';
-  $('#codexSrc').textContent=done.length?'출처 · '+SRC:'';
-  if(!done.length){ g.innerHTML='<p class="none">아직 복원한 유물이 없습니다.<br>유물을 되살리면 이곳에 기록됩니다.</p>'; return; }
-  for(const a of done){ const r=document.createElement('div');
-    r.innerHTML='<img loading="lazy" alt="" src="thumbs/'+a.id+'_c.webp?v=3df3488"><div><h3>'+a.name+'</h3><p class="mt">'+(a.desig==='국보'?'국보 · ':'')+a.era+' · '+a.material+'</p><p>'+a.blurb+'</p>'+(a.note?'<p class="nt">'+a.note+'</p>':'')+'</div>'; g.appendChild(r); }
+  const g=$('#codexGrid'), L=cxList(), a=cxId&&L.find(x=>x.id===cxId); g.innerHTML=''; if(!a) cxId=null;
+  $('#codex').classList.toggle('in',!!a); $('#codex .scroll').scrollTop=0; g.className=a?'cd':'cx'; $('#cxBack').lastChild.textContent=a?'도감':'수장고';
+  if(a){ const k=L.indexOf(a), own=MINE.includes(a.id);
+    g.innerHTML='<img alt="" src="thumbs/'+a.id+'_c.webp?v=3df3488"><div><h3>'+a.name+'</h3><p class="mt">'+(/국보|보물/.test(a.desig)?a.desig+' · ':'')+a.era+' · '+a.material+'</p><p>'+a.blurb+'</p>'+(a.note?'<p class="nt">'+a.note+'</p>':'')+(own?'':'<p class="nt">출처 · '+SRC+'</p>')+'</div>';
+    $('#cxNum').textContent=(k+1)+' / '+L.length; $('#cxPrev').disabled=!k; $('#cxNext').disabled=k===L.length-1; return; }
+  ROOMS.forEach((r,i)=>{ const h=document.createElement('h3'), b=document.createElement('div'); h.textContent=r[0]; b.className='cg';
+    roomOf(i).forEach(x=>{ const c=document.createElement('button'), ok=restored[x.id]; c.dataset.id=x.id; c.className=ok?'':'no'; c.innerHTML='<img alt="" src="thumbs/'+x.id+'_'+(ok?'c':'g')+'.webp?v=3df3488">'; c.setAttribute('aria-label',x.sn+(ok?'':', 아직 복원 전'));
+      c.onclick=()=>{ if(ok){ Snd.page(); cxId=x.id; buildCodex(); } else toast('복원하면 도감에 기록됩니다'); }; b.appendChild(c); });
+    g.append(h,b); });
 }
+function cxGo(d){ const L=cxList(), n=L[L.findIndex(x=>x.id===cxId)+d]; if(n){ Snd.page(); cxId=n.id; buildCodex(); } }
 let _starting=0;
 function startGame(id,card,fresh){
   Snd.resume(); const a=A(id); if(!a||!a.playable||!unlocked[id]) return;
@@ -1582,10 +1592,13 @@ function startGame(id,card,fresh){
 }
 window.__unlockAll=function(){ ARTIFACTS.forEach(a=>{ if(a.playable) unlocked[a.id]=true; }); saveProgress(); if(screenNow==='hub') buildHub(); };
 window.__play=function(id){ unlocked[id]=true; startGame(id); };
-$('#toCodex').onclick=()=>goto('codex'); $('#codexBack').onclick=()=>goto('hub');
+$('#toCodex').onclick=()=>{ cxId=null; goto('codex'); }; $('#cxBack').onclick=()=>{ if(cxId){ Snd.page(); cxId=null; buildCodex(); } else goto('hub'); };
+$('#cxPrev').onclick=()=>cxGo(-1); $('#cxNext').onclick=()=>cxGo(1);
+{ let x0=0,y0=0; const c=$('#codex .scroll'); c.addEventListener('touchstart',e=>{ x0=e.touches[0].clientX; y0=e.touches[0].clientY; },{passive:true});       // 손가락으로 옆으로 밀어 넘기기
+  c.addEventListener('touchend',e=>{ const t=e.changedTouches[0], dx=t.clientX-x0; if(cxId&&Math.abs(dx)>50&&Math.abs(dx)>1.6*Math.abs(t.clientY-y0)) cxGo(dx<0?1:-1); },{passive:true}); }
 $('#finHome').onclick=()=>goto('hub');
 $('#finReplay').onclick=()=>{ clearDirt(curArtifact); startGame(curArtifact,null,true); };
-$('#finNext').onclick=()=>{ const n=nextId(); if(n){ startGame(n); } else goto('codex'); };
+$('#finNext').onclick=()=>{ const n=nextId(); if(n){ startGame(n); } else { cxId=null; goto('codex'); } };
 $('#finCmp').onclick=()=>setCompare(!cmpOn);
 /* 복원 전후 비교: 선을 끌어 옮기며 비교 */
 function setSplit(x){ x=Math.max(20,Math.min(innerWidth-viewOff.r-20,x)); $('#cmp').style.left=x+'px'; cmpX=x; }
