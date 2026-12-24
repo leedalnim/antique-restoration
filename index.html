@@ -247,6 +247,26 @@ body[data-s=hub] #ld{left:50%}
 #startBtn:disabled{animation:wt 1.4s ease-in-out infinite alternate}@keyframes wt{to{opacity:.4}}
 .L-pc .page #toRec{right:164px}.L-mo .page #toRec{bottom:calc(62px + var(--sb))}
 #mv .au{margin-bottom:14px}.rec #helpBody,.rec #resetAll{display:none}.rec #mv{margin-top:0;padding-top:0;border:0}
+
+/* ---------- 수장고 첫 화면: 지금 유물 + 방 ---------- */
+#hub.in #toRec,#hub.in #toCodex,#hub:not(.in) #roomBack{display:none}
+.rooms{display:grid}
+.rm{position:relative;display:grid;grid-template-columns:1fr auto;gap:10px 6px;align-items:baseline;text-align:left;width:100%}
+.rm .st{grid-column:1/3;position:relative;display:block}
+.rm .st:before,.rm .st:after{content:"";position:absolute;inset:0;background:#cdbb95;box-shadow:0 3px 8px rgba(60,40,15,.25);transform:rotate(2.6deg)}.rm .st:after{background:#ddcda9;transform:rotate(-1.8deg)}
+.rm .im{position:relative;z-index:1;display:block;width:100%;aspect-ratio:1.08;object-fit:cover;object-position:50% 40%;background:#17120d;box-shadow:0 5px 12px rgba(60,40,15,.3)}
+.rm .n{font-size:16px;white-space:nowrap}.rm .ct{font-size:13.5px;color:var(--s);white-space:nowrap}
+.rm .seal{position:absolute;z-index:2;right:-10px;bottom:22px;width:50px;height:50px;transform:rotate(-7deg);background-image:url(ui/seal_bw.webp?v=7e7f2cf)}
+.p.now .n{font-size:22px;margin-top:0}.p.now .d{display:block;color:var(--s);font-size:14.5px;margin-top:4px}
+.p.now .ink{position:absolute;font-size:17px}
+.L-mo .rooms{margin:calc(20px + var(--pt)) 88px calc(24px + var(--sb)) 18px;grid-template-columns:1fr 1fr;gap:22px 20px}.app .L-mo .rooms{margin-top:14px}
+.L-mo .p.now{grid-column:1/3;padding-bottom:4px}.L-mo .p.now .im{aspect-ratio:1.12;object-position:50% 34%;margin-bottom:12px}.L-mo .p.now .ink{right:14px;bottom:8px}
+.L-pc .rooms{margin:58px 270px 48px 64px;max-width:1080px;grid-template-columns:1.35fr 1fr 1fr;gap:34px 34px}
+.L-pc .rooms.all{grid-template-columns:1fr 1fr;max-width:760px}
+.L-pc .p.now{grid-row:1/3}.L-pc .p.now .im{margin-bottom:18px}.L-pc .p.now .n{font-size:26px}.L-pc .p.now .ink{right:16px;bottom:auto;margin-top:-48px}
+.L-mo #hub.in .ttl{font-size:38px}.L-mo #hub.in .sub{top:calc(270px + var(--pt))}.L-pc #hub.in .ttl{font-size:62px}
+.p.now .ink{padding:8px 16px 8px 20px!important;font-size:15.5px}.p.now .ink:before{inset:-3px -22px -3px -4px}.L-mo .p.now .n{font-size:20px}.L-mo .p.now .ink{right:16px;bottom:9px}
+.L-mo .rooms.all .im{aspect-ratio:.66}.L-pc .rooms.all .im{aspect-ratio:1.34}.L-pc .p.now{align-self:start}
 </style>
 </head>
 <body class="L-pc">
@@ -319,6 +339,7 @@ __lay(); addEventListener('resize',__lay);
 <div id="hub" class="page">
   <div class="scroll"><div class="gr" id="hubGrid"></div></div>
   <h2 class="v ttl" style="font-weight:400">수장고</h2><div class="sub" id="hubSub"></div><div class="seal mk"></div>
+  <button class="go" id="roomBack"><svg class="i" viewBox="0 0 24 24"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>수장고</button>
   <button class="go" id="toRec">기록<svg class="i" viewBox="0 0 24 24"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg></button>
   <button class="go" id="toCodex">도감<svg class="i" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button>
 </div>
@@ -700,6 +721,7 @@ const grimeNoise=(function(){
 function grimePalette(mat){
   if(/청동|금동/.test(mat)) return {a:[.085,.185,.135],b:[.17,.105,.055],dust:[.27,.235,.18]};
   if(/금/.test(mat)&&!/조개/.test(mat)) return {a:[.17,.095,.045],b:[.085,.055,.032],dust:[.28,.23,.165]};
+  if(/나무/.test(mat)) return {a:[.070,.066,.050],b:[.044,.038,.030],dust:[.25,.23,.19]};      // 연못 바닥의 잿빛 진흙
   if(/탑/.test(mat)) return {a:[.040,.062,.022],b:[.062,.045,.028],dust:[.125,.108,.078]};      // 바깥에 선 돌탑: 이끼와 짙은 흙먼지
   if(/석|곱돌/.test(mat)) return {a:[.075,.105,.042],b:[.105,.08,.055],dust:[.27,.25,.21]};
   if(/조개/.test(mat)) return {a:[.15,.115,.065],b:[.075,.095,.075],dust:[.27,.245,.195]};
@@ -1120,9 +1142,17 @@ const ARTIFACTS=[
    blurb:'경주 불국사 대웅전 앞에 선 높이 10m 남짓의 돌탑. 네 방향 계단과 사각 난간, 팔각 난간, 연꽃 받침을 차례로 올려 돌을 나무처럼 다룬 신라 석공의 솜씨를 보여 줍니다. 10원 동전에 새겨진 탑입니다.',
    assets:{tx:[.5,.22,0,0], occ:'occ/pagoda.webp?v=90dcfd8', glb:'pagoda.glb?v=90f54ff', c:'tex23/pg_C.webp?v=af0765c', m:'tex23/pg_M.webp?v=41c9bd6', n:'tex23/pg_N2.webp?v=b108988', r:'tex23/pg_R.webp?v=f23e285', ao:'tex23/pg_ao.webp?v=303858d', seedAO:true},
    note:'공개된 사진 여러 장을 보고 새로 만든 3D입니다. 층마다의 치수는 사진에서 재어 추정했고, 기단 위의 돌사자는 넣지 않았습니다.'},
+  {id:'star', playable:true, pal:'탑', sn:'첨성대', name:'경주 첨성대', era:'신라', material:'화강암', mt:'석재', desig:'국보', short:'돌 삼백여 장을 둥글게 쌓아 별을 살핀 신라의 천문대.',
+   blurb:'선덕여왕 때 세운 높이 9m 남짓의 천문대. 둥글게 다듬은 돌을 스물일곱 단으로 쌓아 병처럼 부드러운 곡선을 만들고, 가운데에 네모난 창을, 꼭대기에 우물 정(井) 자 돌을 얹었습니다.',
+   assets:{tx:[.6,.28,0,0], occ:'occ/star.webp?v=9893e61', glb:'star.glb?v=e09d25c', c:'tex24/st_C.webp?v=89dcda4', m:'tex24/st_M.webp?v=41c9bd6', n:'tex24/st_N2.webp?v=8c4a0e8', r:'tex24/st_R.webp?v=77bf774', ao:'tex24/st_ao.webp?v=2d0a5eb', seedAO:true},
+   note:'공개된 치수 기록을 바탕으로 새로 만든 3D입니다. 돌 하나하나의 크기와 자리는 실제와 다릅니다.'},
+  {id:'die', playable:true, pal:'나무', sn:'주령구', name:'경주 동궁과 월지 주령구', era:'통일신라', material:'참나무', desig:'유물', short:'열네 면마다 벌칙을 새긴 신라의 놀이 주사위.',
+   blurb:'동궁과 월지에서 나온 14면 나무 주사위. ‘소리 없이 춤추기’, ‘여러 사람 코 때리기’, ‘술 다 마시고 크게 웃기’ 같은 벌칙을 면마다 새겨 신라 사람들이 놀던 모습을 전합니다.',
+   assets:{tx:[.25,.06,0,0], occ:'occ/die.webp?v=d9d0b9d', glb:'die.glb?v=43450b5', c:'tex24/di_C.webp?v=5a8bfe8', m:'tex24/di_M.webp?v=41c9bd6', n:'tex24/di_N2.webp?v=56f5770', r:'tex24/di_R.webp?v=9b16dae', ao:'tex24/di_ao.webp?v=aa12209', seedAO:true},
+   note:'원본은 1975년 발굴 뒤 보존 처리 중에 불타 없어졌습니다. 남아 있는 크기와 글귀 기록으로 새로 만들었고, 글씨체와 면의 배치는 실제와 다를 수 있습니다.'},
 ];
 function A(id){ return ARTIFACTS.find(a=>a.id===id); }
-const SZ={"art2.glb":1407,"art3.glb":1338,"art4.glb":598,"art5.glb":988,"beast.glb":962,"bell.glb":23,"censer2.glb":370,"cheonin.glb":129,"crown.glb":4616,"dog.glb":1032,"duck.glb":85,"earring.glb":3919,"horse.glb":416,"jade.glb":1193,"khs_buddha.glb":601,"lion2.glb":1028,"mask.glb":254,"occ/amita.webp":252,"occ/bapga.webp":171,"occ/beast.webp":264,"occ/bell.webp":191,"occ/censer.webp":252,"occ/cheonin.webp":101,"occ/crown.webp":155,"occ/dog.webp":48,"occ/duck.webp":214,"occ/ear.webp":244,"occ/gold.webp":257,"occ/horse.webp":194,"occ/jade.webp":50,"occ/lion.webp":324,"occ/lion2.webp":203,"occ/mask.webp":152,"occ/naut.webp":78,"occ/pagoda.webp":81,"occ/phoenix.webp":228,"occ/sword.webp":207,"pagoda.glb":990,"phoenix.glb":241,"sword.glb":1698,"tex10/cheonin_C.webp":40,"tex10/cheonin_M.webp":1,"tex10/cheonin_N2.webp":104,"tex10/cheonin_R.webp":59,"tex10/cheonin_ao.webp":23,"tex12/crown_C.webp":321,"tex12/crown_M.webp":2,"tex12/crown_N2.webp":353,"tex12/crown_R.webp":96,"tex12/crown_ao.webp":3,"tex13/lion2_C.webp":64,"tex13/lion2_M.webp":1,"tex13/lion2_N2.webp":630,"tex13/lion2_R.webp":44,"tex13/lion2_ao.webp":16,"tex14/dog_C.webp":16,"tex14/dog_M.webp":1,"tex14/dog_N.webp":1,"tex14/dog_R.webp":14,"tex14/dog_ao.webp":1,"tex16/beast_C.webp":136,"tex16/beast_M.webp":329,"tex16/beast_N2.webp":577,"tex16/beast_ao.webp":329,"tex17/duck_C.webp":252,"tex17/duck_M.webp":72,"tex17/duck_N2.webp":447,"tex17/duck_ao.webp":8,"tex18/mask_C.webp":164,"tex18/mask_M.webp":193,"tex18/mask_N2.webp":72,"tex19/bell_C.webp":116,"tex19/bell_M.webp":147,"tex19/bell_N2.webp":362,"tex2/art2_C.webp":77,"tex2/art2_G.webp":157,"tex2/art2_N2.webp":174,"tex2/art2_ao.webp":31,"tex21/ear_C.webp":131,"tex21/ear_M.webp":1,"tex21/ear_N2.webp":50,"tex21/ear_R.webp":98,"tex21/ear_ao.webp":126,"tex22/sw_C.webp":274,"tex22/sw_M.webp":78,"tex22/sw_N2.webp":231,"tex22/sw_R.webp":142,"tex22/sw_ao.webp":16,"tex23/pg_C.webp":535,"tex23/pg_M.webp":1,"tex23/pg_N2.webp":210,"tex23/pg_R.webp":260,"tex23/pg_ao.webp":78,"tex3/art3_C.webp":49,"tex3/art3_N2.webp":75,"tex3/art3_P.webp":29,"tex3/art3_ao.webp":169,"tex4/art4_C.webp":231,"tex4/art4_M.webp":211,"tex4/art4_N2.webp":484,"tex4/art4_ao.webp":17,"tex5/T_24CL0016_C.webp":221,"tex5/T_24CL0016_N2.webp":444,"tex5/T_24CL0016_R.webp":217,"tex5/art5_ao.webp":97,"tex6/jade_C.webp":26,"tex6/jade_M.webp":1,"tex6/jade_N.webp":1,"tex6/jade_R.webp":11,"tex6/jade_ao.webp":6,"tex7/phoenix_C.webp":51,"tex7/phoenix_M.webp":1,"tex7/phoenix_N2.webp":53,"tex7/phoenix_R.webp":72,"tex7/phoenix_ao.webp":17,"tex8/horse_C.webp":25,"tex8/horse_M.webp":1,"tex8/horse_N2.webp":359,"tex8/horse_R.webp":63,"tex8/horse_ao.webp":33,"tex9/censer2_C.webp":23,"tex9/censer2_M.webp":1,"tex9/censer2_N2.webp":392,"tex9/censer2_R.webp":78,"tex9/censer2_ao.webp":15,"tex_in/T_24RE0001_C.webp":155,"tex_in/T_24RE0001_M.webp":185,"tex_in/T_24RE0001_N2.webp":181,"tex_in/ao.webp":99};      // 파일 크기(KB) — 불러오는 막대용
+const SZ={"art2.glb":1407,"art3.glb":1338,"art4.glb":598,"art5.glb":988,"beast.glb":962,"bell.glb":23,"censer2.glb":370,"cheonin.glb":129,"crown.glb":4616,"die.glb":1045,"dog.glb":1032,"duck.glb":85,"earring.glb":3919,"horse.glb":416,"jade.glb":1193,"khs_buddha.glb":601,"lion2.glb":1028,"mask.glb":254,"occ/amita.webp":252,"occ/bapga.webp":171,"occ/beast.webp":264,"occ/bell.webp":191,"occ/censer.webp":252,"occ/cheonin.webp":101,"occ/crown.webp":155,"occ/die.webp":58,"occ/dog.webp":48,"occ/duck.webp":214,"occ/ear.webp":244,"occ/gold.webp":257,"occ/horse.webp":194,"occ/jade.webp":50,"occ/lion.webp":324,"occ/lion2.webp":203,"occ/mask.webp":152,"occ/naut.webp":78,"occ/pagoda.webp":81,"occ/phoenix.webp":228,"occ/star.webp":109,"occ/sword.webp":207,"pagoda.glb":990,"phoenix.glb":241,"star.glb":1126,"sword.glb":1698,"tex10/cheonin_C.webp":40,"tex10/cheonin_M.webp":1,"tex10/cheonin_N2.webp":104,"tex10/cheonin_R.webp":59,"tex10/cheonin_ao.webp":23,"tex12/crown_C.webp":321,"tex12/crown_M.webp":2,"tex12/crown_N2.webp":353,"tex12/crown_R.webp":96,"tex12/crown_ao.webp":3,"tex13/lion2_C.webp":64,"tex13/lion2_M.webp":1,"tex13/lion2_N2.webp":630,"tex13/lion2_R.webp":44,"tex13/lion2_ao.webp":16,"tex14/dog_C.webp":16,"tex14/dog_M.webp":1,"tex14/dog_N.webp":1,"tex14/dog_R.webp":14,"tex14/dog_ao.webp":1,"tex16/beast_C.webp":136,"tex16/beast_M.webp":329,"tex16/beast_N2.webp":577,"tex16/beast_ao.webp":329,"tex17/duck_C.webp":252,"tex17/duck_M.webp":72,"tex17/duck_N2.webp":447,"tex17/duck_ao.webp":8,"tex18/mask_C.webp":164,"tex18/mask_M.webp":193,"tex18/mask_N2.webp":72,"tex19/bell_C.webp":116,"tex19/bell_M.webp":147,"tex19/bell_N2.webp":362,"tex2/art2_C.webp":77,"tex2/art2_G.webp":157,"tex2/art2_N2.webp":174,"tex2/art2_ao.webp":31,"tex21/ear_C.webp":131,"tex21/ear_M.webp":1,"tex21/ear_N2.webp":50,"tex21/ear_R.webp":98,"tex21/ear_ao.webp":126,"tex22/sw_C.webp":274,"tex22/sw_M.webp":78,"tex22/sw_N2.webp":231,"tex22/sw_R.webp":142,"tex22/sw_ao.webp":16,"tex23/pg_C.webp":535,"tex23/pg_M.webp":1,"tex23/pg_N2.webp":210,"tex23/pg_R.webp":260,"tex23/pg_ao.webp":78,"tex24/di_C.webp":164,"tex24/di_M.webp":1,"tex24/di_N2.webp":257,"tex24/di_R.webp":113,"tex24/di_ao.webp":1,"tex24/st_C.webp":410,"tex24/st_M.webp":1,"tex24/st_N2.webp":128,"tex24/st_R.webp":180,"tex24/st_ao.webp":97,"tex3/art3_C.webp":49,"tex3/art3_N2.webp":75,"tex3/art3_P.webp":29,"tex3/art3_ao.webp":169,"tex4/art4_C.webp":231,"tex4/art4_M.webp":211,"tex4/art4_N2.webp":484,"tex4/art4_ao.webp":17,"tex5/T_24CL0016_C.webp":221,"tex5/T_24CL0016_N2.webp":444,"tex5/T_24CL0016_R.webp":217,"tex5/art5_ao.webp":97,"tex6/jade_C.webp":26,"tex6/jade_M.webp":1,"tex6/jade_N.webp":1,"tex6/jade_R.webp":11,"tex6/jade_ao.webp":6,"tex7/phoenix_C.webp":51,"tex7/phoenix_M.webp":1,"tex7/phoenix_N2.webp":53,"tex7/phoenix_R.webp":72,"tex7/phoenix_ao.webp":17,"tex8/horse_C.webp":25,"tex8/horse_M.webp":1,"tex8/horse_N2.webp":359,"tex8/horse_R.webp":63,"tex8/horse_ao.webp":33,"tex9/censer2_C.webp":23,"tex9/censer2_M.webp":1,"tex9/censer2_N2.webp":392,"tex9/censer2_R.webp":78,"tex9/censer2_ao.webp":15,"tex_in/T_24RE0001_C.webp":155,"tex_in/T_24RE0001_M.webp":185,"tex_in/T_24RE0001_N2.webp":181,"tex_in/ao.webp":99};      // 파일 크기(KB) — 불러오는 막대용
 
 const toolCursor=new THREE.Group(); toolCursor.visible=false; scene.add(toolCursor);
 const cursorRing=new THREE.Mesh(new THREE.RingGeometry(0.955,1,64),
@@ -1499,25 +1529,41 @@ function fillNames(a){
   const f=$('#finBlurb'); f.textContent=a.blurb; if(a.note){ const s=document.createElement('small'); s.textContent=a.note; f.appendChild(s); } f.scrollTop=0;
   $('#pCrev span').textContent=a.assets.accV?'장식':'틈새';
 }
-const NUM=['','한','두','세','네','다섯','여섯','일곱','여덟','아홉','열','열한','열두','열세','열네','열다섯','열여섯','열일곱','열여덟','열아홉','스무'];
-function buildHub(){
-  const g=$('#hubGrid'), ps=ARTIFACTS.filter(a=>a.playable), nx=nextId(), n=ps.filter(a=>restored[a.id]).length; g.innerHTML='';
-  $('#hubSub').textContent=n===ps.length?'모든 유물을 되살렸습니다':NUM[ps.length]+' 점 중 '+(n?NUM[n]+' 점을 되살렸습니다':'첫 유물이 기다립니다');
-  for(const a of ps){
-    const un=unlocked[a.id], done=restored[a.id], c=document.createElement('button');
-    c.className='p'+(un?'':' lk')+(a.id===nx?' on':''); c.dataset.id=a.id;
-    c.innerHTML='<img class="im" loading="lazy" alt="" src="thumbs/'+a.id+'_'+(done?'c':un?'d':'g')+'.webp?v=8c4748f"><span class="n">'+(un?'':'<svg class="i" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/></svg>')+a.sn+'</span>'+(done?'<span class="seal"></span>':'');
-    c.setAttribute('aria-label',a.sn+(done?', 복원 완료':un?', 복원 대기':', 잠김'));
-    c.onclick=()=>{ if(un) startGame(a.id,c); else toast('앞의 유물을 먼저 복원해 주세요'); };
-    g.appendChild(c);
-  }
+/* 수장고: 첫 화면은 '지금 복원할 유물' 하나와 종류별 방만 → 유물이 늘어도 길어지지 않음 */
+const numKo=n=>{ if(n===20) return '스무'; const o=['','한','두','세','네','다섯','여섯','일곱','여덟','아홉'], t=['','열','스물','서른','마흔','쉰'][n/10|0]||''; return t+o[n%10]; };
+const ROOMS=[['불상과 향로',['bapga','amita','cheonin','lion','censer','jade']],['금과 장신구',['gold','phoenix','mask','bell','crown','earring','sword']],
+  ['그릇과 놀이',['naut','horse','beast','duck','dog','die']],['돌과 건축',['lion2','pagoda','star']]];
+const roomOf=r=>ROOMS[r][1].map(A).filter(a=>a&&a.playable);
+ARTIFACTS.forEach(a=>{ if(a.playable&&!ROOMS.some(r=>r[1].includes(a.id))) ROOMS[3][1].push(a.id); });    // 방을 안 정한 유물도 빠지지 않게
+let hubRoom=null;
+const thumb=a=>'<img class="im" loading="lazy" alt="" src="thumbs/'+a.id+'_'+(restored[a.id]?'c':unlocked[a.id]?'d':'g')+'.webp?v=3df3488">';
+function cardOf(a,nx){
+  const un=unlocked[a.id], done=restored[a.id], c=document.createElement('button');
+  c.className='p'+(un?'':' lk')+(a.id===nx?' on':''); c.dataset.id=a.id;
+  c.innerHTML=thumb(a)+'<span class="n">'+(un?'':'<svg class="i" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/></svg>')+a.sn+'</span>'+(done?'<span class="seal"></span>':'');
+  c.setAttribute('aria-label',a.sn+(done?', 복원 완료':un?', 복원 대기':', 잠김'));
+  c.onclick=()=>{ if(un) startGame(a.id,c); else toast('앞의 유물을 먼저 복원해 주세요'); };
+  return c;
 }
+function buildHub(){
+  const g=$('#hubGrid'), ps=ARTIFACTS.filter(a=>a.playable), nx=nextId(), n=ps.filter(a=>restored[a.id]).length, inRoom=hubRoom!==null; g.innerHTML='';
+  $('#hub').classList.toggle('in',inRoom); $('#hub .ttl').textContent=inRoom?ROOMS[hubRoom][0]:'수장고'; $('#hub .scroll').scrollTop=0;
+  g.className=inRoom?'gr':'rooms'+(nx?'':' all');
+  if(inRoom){ const as=roomOf(hubRoom), d=as.filter(a=>restored[a.id]).length; $('#hubSub').textContent=numKo(as.length)+' 점 중 '+(d===as.length?'모두 되살렸습니다':d?numKo(d)+' 점을 되살렸습니다':'첫 유물이 기다립니다'); as.forEach(a=>g.appendChild(cardOf(a,nx))); return; }
+  $('#hubSub').textContent=n===ps.length?'모든 유물을 되살렸습니다':numKo(ps.length)+' 점 중 '+(n?numKo(n)+' 점을 되살렸습니다':'첫 유물이 기다립니다');
+  if(nx){ const a=A(nx), c=cardOf(a,null); let going=false; try{ going=!!localStorage.getItem('arDirt_'+nx); }catch(e){}
+    c.classList.add('now'); c.insertAdjacentHTML('beforeend','<span class="d">'+a.era+' '+(a.mt||a.material)+'</span><span class="ink">'+(going?'이어서 닦기':'복원하기')+'</span>'); g.appendChild(c); }
+  ROOMS.forEach((r,i)=>{ const as=roomOf(i), dn=as.filter(a=>restored[a.id]), cov=dn[dn.length-1]||as.find(a=>unlocked[a.id])||as[0], b=document.createElement('button');
+    b.className='rm'; b.innerHTML='<span class="st">'+thumb(cov)+'</span><span class="n">'+r[0]+'</span><span class="ct">'+dn.length+' / '+as.length+'</span>'+(dn.length===as.length?'<span class="seal"></span>':'');
+    b.setAttribute('aria-label',r[0]+', '+as.length+'점 중 '+dn.length+'점 복원'); b.onclick=()=>{ Snd.page(); hubRoom=i; buildHub(); }; g.appendChild(b); });
+}
+$('#roomBack').onclick=()=>{ Snd.page(); hubRoom=null; buildHub(); };
 function buildCodex(){
   const g=$('#codexGrid'), done=ARTIFACTS.filter(a=>a.playable&&restored[a.id]); g.innerHTML='';
   $('#codexSrc').textContent=done.length?'출처 · '+SRC:'';
   if(!done.length){ g.innerHTML='<p class="none">아직 복원한 유물이 없습니다.<br>유물을 되살리면 이곳에 기록됩니다.</p>'; return; }
   for(const a of done){ const r=document.createElement('div');
-    r.innerHTML='<img loading="lazy" alt="" src="thumbs/'+a.id+'_c.webp?v=8c4748f"><div><h3>'+a.name+'</h3><p class="mt">'+(a.desig==='국보'?'국보 · ':'')+a.era+' · '+a.material+'</p><p>'+a.blurb+'</p>'+(a.note?'<p class="nt">'+a.note+'</p>':'')+'</div>'; g.appendChild(r); }
+    r.innerHTML='<img loading="lazy" alt="" src="thumbs/'+a.id+'_c.webp?v=3df3488"><div><h3>'+a.name+'</h3><p class="mt">'+(a.desig==='국보'?'국보 · ':'')+a.era+' · '+a.material+'</p><p>'+a.blurb+'</p>'+(a.note?'<p class="nt">'+a.note+'</p>':'')+'</div>'; g.appendChild(r); }
 }
 let _starting=0;
 function startGame(id,card,fresh){
